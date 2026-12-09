@@ -1,0 +1,303 @@
+{
+  "id": "02-estructura-del-proyecto",
+  "numero": 2,
+  "titulo": "Estructura del proyecto",
+  "duracion": 20,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>En la lección anterior creaste <code>hola-angular</code> y lo modificaste un poco. Ahora toca entender qué es cada archivo que generó <code>ng new</code>, <strong>cómo se editan</strong> y, sobre todo, <strong>cómo se referencian entre sí</strong>: qué archivo carga a cuál para que al final aparezca «¡Hola, mundo!» en el navegador.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-02/13-estructura-vscode.png",
+      "alt": "Explorador de archivos de Visual Studio Code con el proyecto hola-angular abierto y las carpetas src, src/app y public desplegadas",
+      "pie": "El proyecto hola-angular abierto en VS Code."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Vista general"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "hola-angular/",
+      "codigo": "hola-angular/\n├── .angular/            # caché del CLI (no tocar)\n├── .vscode/             # recomendaciones y tareas para VS Code\n├── node_modules/        # librerías instaladas por npm (no tocar)\n├── public/              # archivos estáticos: se copian tal cual\n│   └── favicon.ico\n├── src/                 # el código de tu aplicación\n│   ├── app/\n│   │   ├── saludo/          # el componente que generaste\n│   │   ├── app.config.ts    # configuración global de la app\n│   │   ├── app.html         # plantilla del componente raíz\n│   │   ├── app.routes.ts    # rutas (páginas)\n│   │   ├── app.scss         # estilos del componente raíz\n│   │   ├── app.spec.ts      # pruebas del componente raíz\n│   │   └── app.ts           # componente raíz\n│   ├── index.html       # la única página HTML\n│   ├── main.ts          # punto de entrada\n│   └── styles.scss      # estilos globales\n├── .editorconfig        # formato básico para cualquier editor\n├── .gitignore           # qué no se sube a Git\n├── .prettierrc          # formato automático del código\n├── angular.json         # configuración del CLI\n├── package.json         # dependencias y scripts\n├── package-lock.json    # versiones exactas instaladas\n├── README.md\n├── tsconfig.json        # configuración de TypeScript (base)\n├── tsconfig.app.json    # … para compilar la app\n└── tsconfig.spec.json   # … para compilar las pruebas"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Hay dos zonas claramente separadas:</p><ul><li><strong>La raíz</strong>: archivos de configuración. Se tocan poco y casi siempre para ajustes puntuales.</li><li><strong><code>src/</code></strong>: tu código. Aquí es donde pasarás el 99&nbsp;% del tiempo.</li></ul>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "package.json: dependencias y scripts"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Es el archivo de npm. Dice qué librerías necesita el proyecto y define atajos para los comandos habituales.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "json",
+      "archivo": "package.json (fragmento)",
+      "codigo": "{\n  \"name\": \"hola-angular\",\n  \"scripts\": {\n    \"start\": \"ng serve\",\n    \"build\": \"ng build\",\n    \"test\": \"ng test\"\n  },\n  \"dependencies\": {\n    \"@angular/core\": \"^22.3.0\",\n    \"@angular/router\": \"^22.3.0\",\n    \"rxjs\": \"~7.8.0\"\n  },\n  \"devDependencies\": {\n    \"@angular/cli\": \"^22.3.0\",\n    \"typescript\": \"~6.0.2\",\n    \"vitest\": \"^5.0.0\"\n  }\n}"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Sección", "Qué contiene"],
+      "filas": [
+        ["<code>scripts</code>", "Atajos: <code>npm start</code> ejecuta <code>ng serve</code>, <code>npm run build</code> ejecuta <code>ng build</code>. Son útiles porque usan el CLI instalado <em>en el proyecto</em>, aunque no tengas el global."],
+        ["<code>dependencies</code>", "Lo que necesita la app <strong>para funcionar</strong>: los paquetes de Angular (<code>@angular/core</code>, <code>router</code>, <code>forms</code>…) y RxJS. Acaban dentro de la app compilada."],
+        ["<code>devDependencies</code>", "Lo que solo se necesita <strong>para desarrollar</strong>: el CLI, el compilador, TypeScript, Vitest para las pruebas… No llegan al navegador del usuario."]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿Qué significan <code>^</code> y <code>~</code>?</strong> <code>^22.3.0</code> acepta cualquier 22.x.x a partir de 22.3.0 (no la 23). <code>~7.8.0</code> es más estricto: solo 7.8.x. Las versiones <em>exactas</em> que se instalaron quedan anotadas en <code>package-lock.json</code>, para que otra persona que clone el proyecto obtenga lo mismo.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong><code>node_modules</code> nunca se sube a Git</strong> (ya viene en <code>.gitignore</code>). Pesa cientos de megas y se regenera entero con <code>npm install</code> a partir de <code>package.json</code> y <code>package-lock.json</code>. Si alguna vez el proyecto se comporta de forma rara, borrar <code>node_modules</code> y ejecutar <code>npm install</code> suele arreglarlo.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "angular.json: la configuración del CLI"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Le dice al CLI dónde está cada cosa y cómo compilar. Es largo, pero lo importante cabe en pocas líneas:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "json",
+      "archivo": "angular.json (fragmento)",
+      "codigo": "\"build\": {\n  \"builder\": \"@angular/build:application\",\n  \"options\": {\n    \"browser\": \"src/main.ts\",\n    \"tsConfig\": \"tsconfig.app.json\",\n    \"assets\": [{ \"glob\": \"**/*\", \"input\": \"public\" }],\n    \"styles\": [\"src/styles.scss\"]\n  },\n  \"configurations\": {\n    \"production\": {\n      \"budgets\": [\n        { \"type\": \"initial\", \"maximumWarning\": \"500kB\", \"maximumError\": \"1MB\" }\n      ]\n    },\n    \"development\": { \"optimization\": false, \"sourceMap\": true }\n  },\n  \"defaultConfiguration\": \"production\"\n}"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Opción", "Para qué sirve"],
+      "filas": [
+        ["<code>browser</code>", "El <strong>punto de entrada</strong>: el primer archivo que se ejecuta. A partir de él el compilador sigue los <code>import</code> y encuentra todo lo demás."],
+        ["<code>tsConfig</code>", "Qué configuración de TypeScript usar al compilar la app."],
+        ["<code>assets</code>", "Carpetas que se copian tal cual al resultado. Todo lo que pongas en <code>public/</code> se sirve desde la raíz: <code>public/logo.png</code> → <code>/logo.png</code>."],
+        ["<code>styles</code>", "Hojas de estilo globales. Si instalas una librería con su propio CSS, se añade aquí."],
+        ["<code>configurations</code>", "Variantes de compilación. <code>development</code> (la que usa <code>ng serve</code>) compila rápido y con <em>source maps</em> para depurar. <code>production</code> (la que usa <code>ng build</code>) optimiza y minimiza."],
+        ["<code>budgets</code>", "Límites de tamaño: si la app crece demasiado, el CLI avisa o directamente falla. Evita que una librería pesada se cuele sin darte cuenta."]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Los tres tsconfig"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Configuran el compilador de TypeScript. Hay tres porque la app y las pruebas se compilan por separado:</p><ul><li><code>tsconfig.json</code>: la base común, con las reglas de comprobación.</li><li><code>tsconfig.app.json</code>: extiende la base e incluye <code>src/**/*.ts</code> <strong>excepto</strong> los <code>.spec.ts</code>.</li><li><code>tsconfig.spec.json</code>: extiende la base, incluye solo los <code>.spec.ts</code> y añade los tipos de Vitest (<code>describe</code>, <code>it</code>, <code>expect</code>…).</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>Si buscas <code>\"strict\": true</code> en <code>tsconfig.json</code> no lo encontrarás, pero el modo estricto <strong>está activado</strong>: desde TypeScript 6 es el comportamiento por defecto. Gracias a él, TypeScript te obliga a declarar tipos y a tener en cuenta los valores <code>null</code>, y detecta muchos errores antes de ejecutar.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Otros archivos de la raíz"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Archivo o carpeta", "Para qué sirve", "¿Se edita?"],
+      "filas": [
+        ["<code>public/</code>", "Imágenes, iconos, JSON… que se sirven sin procesar.", "Sí, añades tus archivos"],
+        ["<code>.editorconfig</code>", "Reglas básicas que entienden casi todos los editores: 2 espacios de sangría, UTF-8, comillas simples en TypeScript.", "Rara vez"],
+        ["<code>.prettierrc</code>", "Configuración de Prettier, el formateador automático: líneas de 100 caracteres y comillas simples.", "Rara vez"],
+        ["<code>.gitignore</code>", "Lo que Git debe ignorar: <code>node_modules</code>, <code>dist</code>, la caché…", "A veces"],
+        ["<code>.vscode/</code>", "Recomienda instalar la extensión <em>Angular Language Service</em> y prepara la depuración.", "No hace falta"],
+        ["<code>.angular/</code>", "Caché del CLI para compilar más rápido.", "No. Se puede borrar sin problema"],
+        ["<code>README.md</code>", "Descripción del proyecto, la que muestra GitHub.", "Sí, con la tuya"]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Dentro de src/"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Archivo", "Qué hace"],
+      "filas": [
+        ["<code>index.html</code>", "La única página HTML. Su <code>&lt;body&gt;</code> contiene solo <code>&lt;app-root&gt;&lt;/app-root&gt;</code>: ahí se monta la aplicación. Rara vez hay que tocarlo (título, idioma, alguna fuente externa)."],
+        ["<code>main.ts</code>", "Arranca Angular con <code>bootstrapApplication</code>, indicando el componente raíz y la configuración."],
+        ["<code>styles.scss</code>", "Estilos globales: tipografía, colores, variables… Afectan a toda la app."],
+        ["<code>app/app.ts</code>", "El componente raíz, <code>App</code>. Su selector es <code>app-root</code>."],
+        ["<code>app/app.html</code> / <code>app.scss</code>", "Su plantilla y sus estilos. Los estilos de un componente <strong>solo le afectan a él</strong>, no al resto."],
+        ["<code>app/app.config.ts</code>", "Configuración global: qué servicios están disponibles en toda la app (router, HttpClient…)."],
+        ["<code>app/app.routes.ts</code>", "La lista de rutas. Ahora está vacía; la llenarás en la lección 7."],
+        ["<code>app/app.spec.ts</code>", "Pruebas automáticas del componente raíz, que se ejecutan con <code>ng test</code>."]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Cómo se referencian los archivos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Esta es la parte clave. Ningún archivo funciona solo: forman una cadena en la que cada uno apunta al siguiente. Sigue el recorrido desde que ejecutas <code>ng serve</code> hasta que ves «Este es mi primer componente»:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "La cadena de referencias",
+      "codigo": "angular.json\n  │  \"browser\": \"src/main.ts\"\n  ▼\nsrc/main.ts\n  │  bootstrapApplication(App, appConfig)\n  ├──────────────► app/app.config.ts ──► provideRouter(routes) ──► app/app.routes.ts\n  ▼\napp/app.ts   (selector: 'app-root')\n  │  templateUrl: './app.html'    styleUrl: './app.scss'\n  │  imports: [RouterOutlet, Saludo]\n  ▼\napp/app.html\n  │  <app-saludo />\n  ▼\napp/saludo/saludo.ts   (selector: 'app-saludo')\n  │  templateUrl: './saludo.html'\n  ▼\napp/saludo/saludo.html   →  <p>Este es mi primer componente 🎉</p>\n\n\nY en el navegador:\nsrc/index.html  →  <app-root></app-root>  ←  ahí se dibuja App"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Hay tres tipos de referencia, y conviene distinguirlos:</p><ol><li><strong>Rutas a archivos</strong> en la configuración: <code>\"browser\": \"src/main.ts\"</code> en <code>angular.json</code>, o <code>templateUrl: './app.html'</code> en un componente. Son rutas relativas al archivo donde se escriben.</li><li><strong><code>import</code> de TypeScript</strong>: <code>import { Saludo } from './saludo/saludo';</code>. La ruta va <em>sin</em> extensión <code>.ts</code>. Los paquetes de <code>node_modules</code> se importan por su nombre: <code>from '@angular/core'</code>.</li><li><strong>Selectores en las plantillas</strong>: <code>&lt;app-saludo /&gt;</code> en el HTML funciona porque <code>Saludo</code> declara <code>selector: 'app-saludo'</code> <em>y</em> está en los <code>imports</code> del componente que lo usa.</li></ol>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/main.ts",
+      "codigo": "import { bootstrapApplication } from '@angular/platform-browser';\nimport { appConfig } from './app/app.config';\nimport { App } from './app/app';\n\nbootstrapApplication(App, appConfig)\n  .catch((err) => console.error(err));"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Fíjate en el prefijo <code>app-</code> de los selectores. Lo define <code>\"prefix\": \"app\"</code> en <code>angular.json</code> y el CLI lo añade al generar componentes. Sirve para que tus etiquetas nunca choquen con las de HTML (<code>&lt;header&gt;</code>, <code>&lt;button&gt;</code>…).</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Qué pasa si rompes una referencia"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La mejor forma de entender la cadena es romperla a propósito. Con <code>ng serve</code> en marcha, cambia en <code>app.ts</code> el nombre de la plantilla por uno que no existe:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "templateUrl: './app2.html',  // este archivo no existe"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Al guardar, la compilación falla y el CLI te dice exactamente qué y dónde:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Terminal",
+      "codigo": "✘ [ERROR] NG2008: Could not find template file './app2.html'.\n\n    src/app/app.ts:9:15:\n      9 │   templateUrl: './app2.html',\n        ╵                ~~~~~~~~~~~~~"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si tienes instalada la extensión <em>Angular Language Service</em>, ni siquiera hace falta mirar la terminal: VS Code subraya el error en el propio archivo mientras escribes. Fíjate además en la línea 6: como Angular ya no encuentra la plantilla, no puede saber qué componentes se usan en ella y avisa de que <em>todos</em> los imports parecen sobrar. Un error suele arrastrar otros; empieza siempre por el primero.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-02/14-error-template.png",
+      "alt": "Editor VS Code con app.ts abierto: templateUrl apunta a './app2html' subrayado en rojo con el mensaje Could not find template file './app2html', y la línea de imports marcada con el aviso All imports are unused",
+      "pie": "VS Code marca la referencia rota antes de compilar y, como consecuencia, avisa de que los imports no se usan."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Deshaz el cambio. Ahora prueba con un selector que no existe: en <code>app.html</code>, escribe <code>&lt;app-saludito /&gt;</code> en lugar de <code>&lt;app-saludo /&gt;</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Terminal",
+      "codigo": "▲ [WARNING] NG8113: Saludo is not used within the template of App\n\n✘ [ERROR] NG8001: 'app-saludito' is not a known element:\n1. If 'app-saludito' is an Angular component, then verify that it is\n   included in the '@Component.imports' of this component.\n2. If 'app-saludito' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA'\n   to the '@Component.schemas' of this component to suppress this message."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Salen dos mensajes, y los dos tienen sentido: un <strong>error</strong>, porque <code>app-saludito</code> no corresponde a ningún componente importado, y un <strong>aviso</strong>, porque ahora importas <code>Saludo</code> pero no lo usas en la plantilla. Cada error de Angular tiene un código (<code>NG2008</code>, <code>NG8001</code>…); si lo buscas en <a href=\"https://angular.dev/errors\" target=\"_blank\" rel=\"noopener\">angular.dev/errors</a> encontrarás la explicación y la solución.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Cómo se editan los archivos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<ul><li><strong>Con <code>ng serve</code> siempre en marcha.</strong> Cada vez que guardas, recompila solo lo que cambió y el navegador se actualiza. Los cambios en estilos se aplican incluso sin recargar la página.</li><li><strong>Con VS Code y la extensión <em>Angular Language Service</em>.</strong> Te autocompleta dentro de las plantillas HTML (propiedades del componente, selectores, eventos), marca errores en rojo antes de guardar y te deja hacer Ctrl+clic en <code>templateUrl</code> o en una etiqueta <code>&lt;app-saludo&gt;</code> para saltar al archivo.</li><li><strong>Formatea con Prettier</strong> (extensión de VS Code, o <code>npx prettier --write src</code>): aplica el estilo de <code>.prettierrc</code> automáticamente.</li><li><strong>Para crear archivos, usa el CLI</strong> (<code>ng generate</code>) en lugar de crearlos a mano: los nombres, selectores y rutas salen correctos.</li><li>Si renombras o mueves un archivo, actualiza los <code>import</code> que lo apuntan. VS Code lo hace solo si mueves el archivo desde su explorador.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>No edites</strong> <code>node_modules/</code>, <code>.angular/</code>, <code>dist/</code> ni <code>package-lock.json</code> a mano: se generan automáticamente y tus cambios se perderían. Para añadir o quitar librerías usa <code>npm install</code> / <code>npm uninstall</code>, que actualizan <code>package.json</code> y <code>package-lock.json</code> por ti.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa las piezas que conectan el componente <code>Saludo</code> con el componente raíz.</p>",
+      "codigo": "// saludo.ts\n@Component({\n  [[selector]]: 'app-saludo',\n  [[templateUrl]]: './saludo.html',\n})\nexport class Saludo {}\n\n// app.ts\nimport { Saludo } from '[[./saludo/saludo]]';\n\n@Component({\n  [[imports]]: [RouterOutlet, Saludo],\n  selector: 'app-root',\n  templateUrl: './app.html',\n})\nexport class App {}\n\n// main.ts\n[[bootstrapApplication]](App, appConfig);"
+    },
+    {
+      "tipo": "practica",
+      "id": "02-estructura",
+      "titulo": "Explora y rompe tu proyecto",
+      "html": "<p>Usa tu <code>hola-angular</code> con <code>ng serve</code> en marcha.</p>",
+      "pasos": [
+        "Abre <code>angular.json</code> y localiza las opciones <code>browser</code>, <code>assets</code> y <code>styles</code>.",
+        "Copia una imagen cualquiera a <code>public/</code> y muéstrala en <code>app.html</code> con <code>&lt;img src=\"nombre.png\"&gt;</code>.",
+        "Añade un estilo global en <code>styles.scss</code> (por ejemplo <code>body { font-family: sans-serif; }</code>) y comprueba que afecta a toda la página.",
+        "Cambia <code>templateUrl</code> por un archivo que no existe, lee el error <code>NG2008</code> y deshazlo.",
+        "Escribe un selector que no existe en <code>app.html</code>, lee el error <code>NG8001</code> y deshazlo.",
+        "Quita <code>Saludo</code> de <code>imports</code> en <code>app.ts</code>, observa el error y vuelve a ponerlo.",
+        "En VS Code, haz Ctrl+clic sobre <code>&lt;app-saludo /&gt;</code> en <code>app.html</code> y comprueba que salta a <code>saludo.ts</code>."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Cuál es el primer archivo de tu código que se ejecuta al arrancar la app?",
+          "opciones": ["src/index.html", "src/app/app.ts", "src/main.ts", "angular.json"],
+          "correcta": 2,
+          "explicacion": "angular.json indica que el punto de entrada es src/main.ts, y main.ts arranca Angular con bootstrapApplication(App, appConfig)."
+        },
+        {
+          "pregunta": "¿Qué diferencia hay entre dependencies y devDependencies en package.json?",
+          "opciones": [
+            "Ninguna, es solo una forma de ordenarlas",
+            "dependencies son las que necesita la app para funcionar; devDependencies solo hacen falta para desarrollar",
+            "devDependencies son versiones en desarrollo (beta) de las librerías",
+            "dependencies se instalan de forma global y devDependencies en el proyecto"
+          ],
+          "correcta": 1,
+          "explicacion": "Angular, el router o RxJS acaban dentro de la app. El CLI, TypeScript o Vitest solo se usan en tu ordenador para compilar y probar."
+        },
+        {
+          "pregunta": "¿Por qué <app-root></app-root> de index.html acaba mostrando el contenido de app.html?",
+          "opciones": [
+            "Porque los dos archivos se llaman «app»",
+            "Porque main.ts arranca el componente App, cuyo selector es 'app-root' y cuya plantilla es app.html",
+            "Porque angular.json copia app.html dentro de index.html",
+            "Porque el navegador busca automáticamente un archivo app.html"
+          ],
+          "correcta": 1,
+          "explicacion": "Es la cadena de referencias: main.ts → App (selector 'app-root', templateUrl './app.html') → se dibuja dentro de <app-root> en index.html."
+        },
+        {
+          "pregunta": "Tienes un logo en public/img/logo.png. ¿Qué ruta pones en el src de la imagen?",
+          "opciones": ["public/img/logo.png", "img/logo.png", "../public/img/logo.png", "src/public/img/logo.png"],
+          "correcta": 1,
+          "explicacion": "El contenido de public/ se sirve desde la raíz de la app, sin el prefijo public/."
+        },
+        {
+          "pregunta": "Clonas un proyecto Angular de GitHub y no tiene carpeta node_modules. ¿Qué haces?",
+          "opciones": [
+            "Pedir al autor que la suba",
+            "Copiar la node_modules de otro proyecto",
+            "Ejecutar npm install",
+            "Ejecutar ng new en la misma carpeta"
+          ],
+          "correcta": 2,
+          "explicacion": "node_modules no se sube a Git: npm install la regenera a partir de package.json y package-lock.json."
+        }
+      ]
+    }
+  ]
+}

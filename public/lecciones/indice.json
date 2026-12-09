@@ -20,8 +20,8 @@
     "numero": 2,
     "titulo": "Estructura del proyecto",
     "descripcion": "Qué hace cada archivo: angular.json, main.ts, app.config.ts y compañía.",
-    "duracion": 15,
-    "disponible": false
+    "duracion": 20,
+    "disponible": true
   },
   {
     "id": "03-componentes",
