@@ -1,0 +1,31 @@
+.quiz {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo-suave);
+}
+
+h3 {
+  margin-top: 0;
+}
+
+.marcador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+}
+
+button {
+  padding: 0.45rem 1rem;
+  font: inherit;
+  color: var(--primario-texto);
+  background: var(--primario);
+  border: 0;
+  border-radius: var(--radio);
+  cursor: pointer;
+}

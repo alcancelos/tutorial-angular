@@ -1,0 +1,7 @@
+<figure class="codigo">
+  <figcaption>
+    <span class="archivo">{{ bloque().archivo ?? bloque().lenguaje }}</span>
+    <button type="button" (click)="copiar()">{{ copiado() ? '¡Copiado!' : 'Copiar' }}</button>
+  </figcaption>
+  <pre><code class="hljs" [innerHTML]="resaltado()"></code></pre>
+</figure>

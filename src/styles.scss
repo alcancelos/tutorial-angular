@@ -1,1 +1,120 @@
-/* You can add global styles to this file, and also import other style files */
+// Estilos globales: variables de tema, reset mínimo y tipografía del contenido.
+// Los estilos de cada componente viven en su propio .scss (encapsulados).
+
+:root {
+  --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-codigo: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+
+  --alto-cabecera: 3.5rem;
+  --ancho-barra: 17rem;
+  --ancho-contenido: 50rem;
+  --radio: 8px;
+
+  // Tema claro (por defecto)
+  --fondo: #ffffff;
+  --fondo-suave: #f6f7f9;
+  --texto: #1f2328;
+  --texto-suave: #59636e;
+  --borde: #d8dee4;
+  --primario: #c3002f; // rojo Angular
+  --primario-texto: #ffffff;
+  --exito: #1a7f37;
+  --info: #0969da;
+  --alerta: #bf8700;
+  --error: #cf222e;
+  --codigo-fondo: #0d1117;
+  --codigo-cabecera: #161b22;
+  --codigo-linea: #eff1f3;
+
+  color-scheme: light;
+}
+
+[data-tema='oscuro'] {
+  --fondo: #0d1117;
+  --fondo-suave: #161b22;
+  --texto: #e6edf3;
+  --texto-suave: #9198a1;
+  --borde: #30363d;
+  --primario: #ff4f6d;
+  --primario-texto: #0d1117;
+  --exito: #3fb950;
+  --info: #4493f8;
+  --alerta: #d29922;
+  --error: #f85149;
+  --codigo-fondo: #010409;
+  --codigo-cabecera: #161b22;
+  --codigo-linea: #262c36;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+a {
+  color: var(--primario);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+}
+
+// Código en línea (dentro de párrafos, avisos, tablas…)
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  font-family: var(--fuente-codigo);
+  font-size: 0.875em;
+  background: var(--codigo-linea);
+  border-radius: 4px;
+}
+
+// HTML que llega de los JSON vía [innerHTML]: los estilos encapsulados de un
+// componente no le alcanzan, por eso su tipografía se define aquí.
+.texto {
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "00-que-es-angular",
+    "numero": 0,
+    "titulo": "¿Qué es Angular?",
+    "descripcion": "Qué problema resuelve, de dónde viene, cómo se compara con React y Vue y por qué elegirlo.",
+    "duracion": 10,
+    "disponible": true
+  },
+  {
+    "id": "01-entorno-y-primera-app",
+    "numero": 1,
+    "titulo": "Prepara tu entorno y crea tu primera app",
+    "descripcion": "Node, npm y Angular CLI. Crea, arranca y limpia tu primera aplicación.",
+    "duracion": 25,
+    "disponible": false
+  },
+  {
+    "id": "02-estructura-del-proyecto",
+    "numero": 2,
+    "titulo": "Estructura del proyecto",
+    "descripcion": "Qué hace cada archivo: angular.json, main.ts, app.config.ts y compañía.",
+    "duracion": 15,
+    "disponible": false
+  },
+  {
+    "id": "03-componentes",
+    "numero": 3,
+    "titulo": "Componentes",
+    "descripcion": "La pieza básica de Angular: crearlos con el CLI y comunicarlos con inputs y outputs.",
+    "duracion": 20,
+    "disponible": false
+  },
+  {
+    "id": "04-templates",
+    "numero": 4,
+    "titulo": "Templates",
+    "descripcion": "Interpolación, bindings, eventos y control flow con @if y @for.",
+    "duracion": 20,
+    "disponible": false
+  },
+  {
+    "id": "05-signals",
+    "numero": 5,
+    "titulo": "Signals y estado",
+    "descripcion": "signal, computed y effect: la reactividad moderna de Angular.",
+    "duracion": 20,
+    "disponible": false
+  },
+  {
+    "id": "06-servicios",
+    "numero": 6,
+    "titulo": "Servicios e inyección de dependencias",
+    "descripcion": "Compartir lógica y estado entre componentes con inject().",
+    "duracion": 15,
+    "disponible": false
+  },
+  {
+    "id": "07-routing",
+    "numero": 7,
+    "titulo": "Routing",
+    "descripcion": "Navegar entre páginas, parámetros de ruta y carga diferida.",
+    "duracion": 20,
+    "disponible": false
+  },
+  {
+    "id": "08-formularios",
+    "numero": 8,
+    "titulo": "Formularios reactivos",
+    "descripcion": "Construir y validar formularios desde el código.",
+    "duracion": 20,
+    "disponible": false
+  },
+  {
+    "id": "09-httpclient",
+    "numero": 9,
+    "titulo": "HttpClient",
+    "descripcion": "Pedir datos a un servidor (o a un JSON) con HttpClient y httpResource.",
+    "duracion": 15,
+    "disponible": false
+  },
+  {
+    "id": "10-build-y-deploy",
+    "numero": 10,
+    "titulo": "Build y deploy a GitHub Pages",
+    "descripcion": "Compilar para producción y publicar tu app gratis en GitHub Pages.",
+    "duracion": 15,
+    "disponible": false
+  },
+  {
+    "id": "11-como-esta-hecha-esta-app",
+    "numero": 11,
+    "titulo": "Caso práctico: cómo está hecha esta app",
+    "descripcion": "Recorrido por el código de este mismo tutorial.",
+    "duracion": 20,
+    "disponible": false
+  },
+  {
+    "id": "12-conclusiones",
+    "numero": 12,
+    "titulo": "Conclusiones",
+    "descripcion": "Lo aprendido, ventajas e inconvenientes, y cómo seguir aprendiendo.",
+    "duracion": 10,
+    "disponible": false
+  }
+]

@@ -2,7 +2,8 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "e29c8aad-b9b6-4c8b-b4df-4ecb80bd5ce3"
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -29,7 +30,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": ["node_modules/highlight.js/styles/github-dark.css", "src/styles.scss"]
           },
           "configurations": {
             "production": {

@@ -1,0 +1,42 @@
+@if (leccion.error()) {
+  <div class="estado-carga">
+    <h1>Lección no encontrada</h1>
+    <p>No existe ninguna lección con el identificador <code>{{ id() }}</code>.</p>
+    <a routerLink="/">Volver al inicio</a>
+  </div>
+} @else if (leccion.value(); as l) {
+  <article>
+    <header>
+      <p class="antetitulo">Lección {{ l.numero }}</p>
+      <h1>{{ l.titulo }}</h1>
+      <p class="meta">⏱ {{ l.duracion }} min de lectura</p>
+    </header>
+
+    @for (bloque of l.bloques; track $index) {
+      <app-bloque [bloque]="bloque" />
+    }
+
+    <footer>
+      <button type="button" class="completar" [class.hecha]="completada()" (click)="progreso.alternar(l.id)">
+        {{ completada() ? '✔ Lección completada' : 'Marcar como completada' }}
+      </button>
+
+      <nav class="navegacion" aria-label="Navegación entre lecciones">
+        @if (anterior(); as a) {
+          <a class="anterior" [routerLink]="['/leccion', a.id]">
+            <small>← Anterior</small>
+            {{ a.titulo }}
+          </a>
+        }
+        @if (siguiente(); as s) {
+          <a class="siguiente" [routerLink]="['/leccion', s.id]">
+            <small>Siguiente →</small>
+            {{ s.titulo }}
+          </a>
+        }
+      </nav>
+    </footer>
+  </article>
+} @else {
+  <p class="estado-carga">Cargando lección…</p>
+}

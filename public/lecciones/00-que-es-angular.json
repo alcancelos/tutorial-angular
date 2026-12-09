@@ -1,0 +1,152 @@
+{
+  "id": "00-que-es-angular",
+  "numero": 0,
+  "titulo": "¿Qué es Angular?",
+  "duracion": 10,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p><strong>Angular</strong> es un <em>framework</em> de código abierto, creado y mantenido por Google, para construir aplicaciones web que se ejecutan en el navegador. Se programa en <strong>TypeScript</strong> (JavaScript con tipos) y trae de serie todo lo necesario para una aplicación completa: componentes, navegación entre páginas, formularios, peticiones HTTP, pruebas y una herramienta de línea de comandos que lo automatiza todo.</p><p>En esta lección verás qué problema resuelve, de dónde viene, cómo se compara con otras opciones y por qué es una buena elección para aprender.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El problema: aplicaciones web cada vez más complejas"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En una web tradicional (<em>multi-page application</em>), cada clic en un enlace pide al servidor una página HTML nueva y el navegador la carga entera desde cero. Funciona bien para webs de contenido, pero se queda corto para aplicaciones muy interactivas como Gmail, un panel de administración o una tienda online.</p><p>Las <strong>SPA</strong> (<em>Single Page Application</em>) funcionan de otra forma:</p><ul><li>El navegador carga <strong>una sola página HTML</strong> y el código JavaScript de la aplicación.</li><li>A partir de ahí, es JavaScript quien <strong>cambia lo que se ve</strong> sin recargar la página.</li><li>Al servidor solo se le piden <strong>datos</strong> (normalmente JSON), no páginas completas.</li></ul><p>El resultado es una experiencia más fluida, parecida a la de una aplicación de escritorio. A cambio, hay mucho código en el navegador que organizar: qué se muestra, cuándo se actualiza, cómo se navega… Ahí es donde entra un framework como Angular.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>Este mismo tutorial es una SPA hecha con Angular. Fíjate en que al cambiar de lección la página no parpadea ni se recarga entera: solo cambia el contenido central.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Un vistazo al código"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En Angular la interfaz se divide en <strong>componentes</strong>: piezas reutilizables que juntan una plantilla HTML, unos estilos y la lógica en TypeScript. Este es un componente completo, un botón que cuenta clics:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "contador.ts",
+      "codigo": "import { Component, signal } from '@angular/core';\n\n@Component({\n  selector: 'app-contador',\n  template: `\n    <button (click)=\"sumar()\">\n      Has hecho clic {{ clics() }} veces\n    </button>\n  `,\n})\nexport class Contador {\n  clics = signal(0);\n\n  sumar() {\n    this.clics.update((n) => n + 1);\n  }\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Una vez creado, se usa como si fuera una etiqueta HTML más: <code>&lt;app-contador /&gt;</code>. Cada vez que cambia <code>clics</code>, Angular actualiza el texto del botón automáticamente.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>No hace falta que entiendas todavía cada línea. <code>@Component</code>, <code>signal</code> y <code>(click)</code> se explican paso a paso en las lecciones 3, 4 y 5.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Un poco de historia: AngularJS no es Angular"
+    },
+    {
+      "tipo": "texto",
+      "html": "<ul><li><strong>2010 — AngularJS</strong> (versión 1.x). Escrito en JavaScript, fue uno de los primeros frameworks populares para SPA.</li><li><strong>2016 — Angular 2</strong>. Una reescritura completa en TypeScript, incompatible con AngularJS. Desde entonces se llama simplemente <em>Angular</em> y las versiones siguen numerándose: 4, 5, … hasta la actual.</li><li><strong>2022 — fin de AngularJS</strong>. Google dejó de darle soporte el 31 de diciembre de 2021.</li><li><strong>2023 en adelante — el «renacimiento» de Angular</strong>. Llegan los componentes <em>standalone</em> (sin <code>NgModule</code>), los <em>signals</em> para la reactividad, la nueva sintaxis <code>@if</code> / <code>@for</code> en las plantillas y las aplicaciones <em>zoneless</em> (sin la librería <code>zone.js</code>).</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Al buscar ayuda en internet encontrarás muchos ejemplos antiguos con <code>NgModule</code>, <code>*ngIf</code> o <code>*ngFor</code>, y también de AngularJS (con <code>$scope</code> o <code>ng-controller</code>). Siguen apareciendo en búsquedas, pero no es lo que vas a escribir en este tutorial: aquí usamos el estilo moderno.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Versiones y soporte"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Angular sigue un calendario predecible:</p><ul><li>Sale una <strong>versión mayor cada 6 meses</strong> aproximadamente.</li><li>Cada versión mayor tiene <strong>18 meses de soporte</strong>: 6 de soporte activo y 12 de soporte a largo plazo (<em>LTS</em>), en los que solo recibe correcciones críticas y de seguridad.</li><li>Las actualizaciones se aplican con el comando <code>ng update</code>, que modifica el código automáticamente cuando hay cambios incompatibles.</li></ul><p>Este tutorial usa <strong>Angular 22</strong>, la última versión estable a fecha de diciembre de 2026.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Angular frente a React y Vue"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Son las tres opciones más usadas para construir interfaces web. Las tres sirven para lo mismo, pero con filosofías distintas:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["", "Angular", "React", "Vue"],
+      "filas": [
+        ["Qué es", "Framework completo", "Librería para interfaces", "Framework progresivo"],
+        ["Creado por", "Google", "Meta (Facebook)", "Evan You y la comunidad"],
+        ["Lenguaje", "TypeScript (obligatorio)", "JavaScript o TypeScript, con JSX", "JavaScript o TypeScript"],
+        ["Plantillas", "HTML con sintaxis propia", "JSX (HTML dentro de JavaScript)", "HTML con directivas (<code>v-if</code>…)"],
+        ["Router, formularios, HTTP", "Incluidos y oficiales", "Librerías externas a elegir", "Router oficial; el resto, a elegir"],
+        ["Estructura del proyecto", "Definida por el framework", "Libre", "Bastante libre"],
+        ["Curva de aprendizaje", "Más pronunciada al principio", "Suave al principio; crece al sumar librerías", "La más suave"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La gran diferencia es que Angular es <strong>«con pilas incluidas»</strong>: el equipo de Angular decide y mantiene las piezas principales, todas encajan entre sí y se actualizan a la vez. Con React tú eliges cada pieza, lo que da libertad pero también obliga a tomar más decisiones. Vue se sitúa en un punto intermedio.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "¿Por qué Angular para este tutorial?"
+    },
+    {
+      "tipo": "texto",
+      "html": "<ul><li><strong>Todo en uno.</strong> Routing, formularios, peticiones HTTP y pruebas vienen incluidos. Se puede aprender a hacer una aplicación completa sin investigar qué librería usar para cada cosa.</li><li><strong>TypeScript desde el principio.</strong> El editor detecta muchos errores antes de ejecutar y autocompleta mejor. Además, TypeScript es cada vez más habitual en cualquier proyecto web.</li><li><strong>Estructura clara.</strong> Todos los proyectos Angular se organizan de forma parecida. Eso facilita trabajar en equipo y entender código ajeno.</li><li><strong>Un CLI potente.</strong> <code>ng new</code>, <code>ng serve</code>, <code>ng generate</code> y <code>ng build</code> crean, arrancan, generan y compilan el proyecto sin configurar nada a mano.</li><li><strong>Muy usado en empresas.</strong> Es habitual en banca, seguros, administración pública y aplicaciones internas de grandes compañías, y Google lo usa en miles de proyectos propios.</li><li><strong>Moderno.</strong> Las últimas versiones (signals, standalone, control flow) lo han hecho más sencillo y más rápido que nunca.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>Ningún framework es perfecto. Angular tiene una curva de aprendizaje inicial algo mayor y es más «verboso» que React o Vue para proyectos muy pequeños. Para una página sencilla puede ser excesivo; brilla en aplicaciones medianas y grandes.</p>"
+    },
+    {
+      "tipo": "quiz",
+      "titulo": "Comprueba lo aprendido",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué caracteriza a una SPA (Single Page Application)?",
+          "opciones": [
+            "Que toda la aplicación cabe en un único archivo de código",
+            "Que el navegador carga una sola página HTML y JavaScript cambia lo que se ve sin recargarla",
+            "Que solo puede tener una pantalla",
+            "Que no necesita ningún servidor"
+          ],
+          "correcta": 1,
+          "explicacion": "Una SPA carga una página una sola vez; después JavaScript actualiza la vista y al servidor solo se le piden datos."
+        },
+        {
+          "pregunta": "¿Qué relación hay entre AngularJS y Angular?",
+          "opciones": [
+            "Son el mismo framework con otro nombre",
+            "Angular es una reescritura completa en TypeScript, incompatible con AngularJS",
+            "AngularJS es la versión más moderna de Angular",
+            "AngularJS es la versión de Angular para móviles"
+          ],
+          "correcta": 1,
+          "explicacion": "AngularJS (2010) es la versión 1.x. En 2016 se reescribió desde cero como Angular 2, y desde entonces se llama simplemente Angular."
+        },
+        {
+          "pregunta": "¿Qué significa que Angular sea un framework «con pilas incluidas»?",
+          "opciones": [
+            "Que funciona sin conexión a internet",
+            "Que trae oficialmente router, formularios, HTTP y CLI, que encajan entre sí",
+            "Que no hace falta saber TypeScript",
+            "Que incluye una base de datos"
+          ],
+          "correcta": 1,
+          "explicacion": "Las piezas principales las mantiene el propio equipo de Angular. En React, en cambio, cada una se elige entre librerías externas."
+        },
+        {
+          "pregunta": "¿Cuánto tiempo de soporte recibe cada versión mayor de Angular?",
+          "opciones": ["6 meses", "12 meses", "18 meses", "5 años"],
+          "correcta": 2,
+          "explicacion": "6 meses de soporte activo más 12 de soporte a largo plazo (LTS): 18 meses en total."
+        }
+      ]
+    }
+  ]
+}

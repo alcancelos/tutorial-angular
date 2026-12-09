@@ -1,0 +1,34 @@
+@if (abierta()) {
+  <div class="fondo-modal" (click)="cerrar.emit()"></div>
+}
+
+<nav [class.abierta]="abierta()" aria-label="Lecciones">
+  <p class="encabezado">Lecciones</p>
+  <ol>
+    @for (leccion of lecciones(); track leccion.id) {
+      <li>
+        @if (leccion.disponible) {
+          <a
+            [routerLink]="['/leccion', leccion.id]"
+            routerLinkActive="activa"
+            #rla="routerLinkActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            (click)="cerrar.emit()"
+          >
+            <span class="estado" [class.hecha]="progreso.estaCompletada(leccion.id)">
+              {{ progreso.estaCompletada(leccion.id) ? '✔' : rla.isActive ? '●' : '○' }}
+            </span>
+            <span class="numero">{{ leccion.numero }}</span>
+            {{ leccion.titulo }}
+          </a>
+        } @else {
+          <span class="no-disponible" title="Próximamente">
+            <span class="estado">○</span>
+            <span class="numero">{{ leccion.numero }}</span>
+            {{ leccion.titulo }}
+          </span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

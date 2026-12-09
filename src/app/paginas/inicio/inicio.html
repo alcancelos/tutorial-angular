@@ -1,0 +1,48 @@
+<section class="portada">
+  <p class="logo" aria-hidden="true">▲</p>
+  <h1>Aprende Angular desde cero</h1>
+  <p class="lema">
+    Un tutorial práctico de Angular moderno: componentes standalone, signals y el nuevo control flow.
+    Desde la instalación hasta publicar tu app en GitHub Pages.
+  </p>
+  @if (siguiente(); as s) {
+    <a class="boton" [routerLink]="['/leccion', s.id]">
+      {{ empezado() ? 'Continuar' : 'Empezar' }}: {{ s.titulo }} →
+    </a>
+  }
+  <p class="nota">Esta misma web está hecha con Angular. En la lección 11 verás cómo.</p>
+</section>
+
+<section>
+  <h2>Temario</h2>
+  <ol class="tarjetas">
+    @for (l of lecciones(); track l.id) {
+      <li>
+        @if (l.disponible) {
+          <a class="tarjeta" [routerLink]="['/leccion', l.id]">
+            <ng-container [ngTemplateOutlet]="contenido" [ngTemplateOutletContext]="{ $implicit: l }" />
+          </a>
+        } @else {
+          <div class="tarjeta no-disponible">
+            <ng-container [ngTemplateOutlet]="contenido" [ngTemplateOutletContext]="{ $implicit: l }" />
+          </div>
+        }
+      </li>
+    }
+  </ol>
+</section>
+
+<ng-template #contenido let-l>
+  <span class="numero">{{ l.numero }}</span>
+  <h3>{{ l.titulo }}</h3>
+  <p>{{ l.descripcion }}</p>
+  <span class="pie">
+    @if (!l.disponible) {
+      Próximamente
+    } @else if (progreso.estaCompletada(l.id)) {
+      <span class="hecha">✔ Completada</span>
+    } @else {
+      ⏱ {{ l.duracion }} min
+    }
+  </span>
+</ng-template>

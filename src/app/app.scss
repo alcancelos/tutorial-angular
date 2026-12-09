@@ -1,0 +1,28 @@
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: block;
+}
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: var(--ancho-barra) minmax(0, 1fr);
+}
+
+main {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+@media (max-width: 800px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  main {
+    padding: 1.5rem 1rem 3rem;
+  }
+}

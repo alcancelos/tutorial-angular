@@ -1,0 +1,54 @@
+fieldset {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.opcion {
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0;
+  padding: 0.55rem 0.85rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  cursor: pointer;
+
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible {
+    border-color: var(--primario);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.correcta {
+    border-color: var(--exito);
+    background: color-mix(in srgb, var(--exito) 12%, var(--fondo));
+  }
+
+  &.incorrecta {
+    border-color: var(--error);
+    background: color-mix(in srgb, var(--error) 12%, var(--fondo));
+  }
+}
+
+.resultado {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radio);
+  background: color-mix(in srgb, var(--error) 8%, transparent);
+
+  &.ok {
+    background: color-mix(in srgb, var(--exito) 8%, transparent);
+  }
+}

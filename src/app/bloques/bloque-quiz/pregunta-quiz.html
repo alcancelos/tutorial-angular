@@ -1,0 +1,22 @@
+<fieldset [disabled]="elegida() !== null">
+  <legend>{{ numero() }}. {{ pregunta().pregunta }}</legend>
+
+  @for (opcion of pregunta().opciones; track $index) {
+    <button
+      type="button"
+      class="opcion"
+      [class.correcta]="elegida() !== null && $index === pregunta().correcta"
+      [class.incorrecta]="elegida() === $index && !acertada()"
+      (click)="elegir($index)"
+    >
+      {{ opcion }}
+    </button>
+  }
+
+  @if (elegida() !== null) {
+    <p class="resultado" [class.ok]="acertada()">
+      <strong>{{ acertada() ? '✔ ¡Correcto!' : '✘ No es correcto.' }}</strong>
+      {{ pregunta().explicacion }}
+    </p>
+  }
+</fieldset>

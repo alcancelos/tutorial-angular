@@ -1,0 +1,21 @@
+.aviso {
+  --color: var(--info);
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--color);
+  border-radius: var(--radio);
+  background: color-mix(in srgb, var(--color) 10%, transparent);
+
+  &.consejo {
+    --color: var(--exito);
+  }
+
+  &.cuidado {
+    --color: var(--alerta);
+  }
+}
+
+.titulo {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}

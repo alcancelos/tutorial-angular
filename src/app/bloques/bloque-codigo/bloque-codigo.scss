@@ -1,0 +1,46 @@
+.codigo {
+  margin: 1.5rem 0;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: var(--codigo-fondo);
+  border: 1px solid var(--borde);
+}
+
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  background: var(--codigo-cabecera);
+  color: #c9d1d9;
+  font-family: var(--fuente-codigo);
+  font-size: 0.8rem;
+}
+
+button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #6e7681;
+  border-radius: 4px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:hover {
+    background: #30363d;
+  }
+}
+
+pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+code.hljs {
+  padding: 0;
+  background: transparent;
+  font-family: var(--fuente-codigo);
+}
