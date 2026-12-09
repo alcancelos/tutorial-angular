@@ -1,0 +1,463 @@
+{
+  "id": "01-entorno-y-primera-app",
+  "numero": 1,
+  "titulo": "Prepara tu entorno y crea tu primera app",
+  "duracion": 25,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>En esta lección vas a dejar tu ordenador listo para programar en Angular y vas a crear, arrancar y personalizar tu primera aplicación: un «Hola Mundo» con un componente propio. Al terminar tendrás en marcha el mismo flujo de trabajo que usarás en el resto del tutorial.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Qué vas a instalar"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Herramienta", "Para qué sirve", "¿Obligatoria?"],
+      "filas": [
+        ["Node.js", "Entorno que ejecuta JavaScript fuera del navegador. Lo necesitan las herramientas de Angular (compilar, servidor de desarrollo…). Tu app final <strong>no</strong> necesita Node para funcionar.", "Sí"],
+        ["npm", "Gestor de paquetes: descarga librerías como Angular. Se instala junto con Node.js.", "Sí (viene con Node)"],
+        ["Angular CLI", "La herramienta de línea de comandos <code>ng</code>: crea proyectos, los arranca, genera código y compila.", "Sí"],
+        ["Editor de código", "Recomendado: <strong>Visual Studio Code</strong> con la extensión <em>Angular Language Service</em> (autocompletado y errores dentro de las plantillas).", "Muy recomendable"],
+        ["Git", "Control de versiones. <code>ng new</code> lo usa para crear el repositorio del proyecto si está instalado. Lo necesitarás en la lección 10 para publicar.", "Recomendable"]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿Y la base de datos?</strong> No hace falta. Angular es un framework de <em>frontend</em>: se ejecuta en el navegador y no habla directamente con una base de datos. Cuando una app Angular necesita datos, los pide a un servidor (una API) por HTTP; eso lo verás en la lección 9. En este tutorial los datos salen de archivos JSON.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Versiones: qué Node.js necesita Angular"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cada versión de Angular exige unas versiones concretas de Node.js. Si no coinciden, el CLI se niega a funcionar. Este tutorial usa:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Herramienta", "Versión usada", "Requisito"],
+      "filas": [
+        ["Angular CLI", "22.3.0", "—"],
+        ["Node.js", "26.15.0 (LTS)", "<code>^22.22.3</code>, <code>^24.15.0</code> o <code>&gt;=26.0.0</code>"],
+        ["npm", "11.21.3", "La que trae Node"],
+        ["TypeScript", "6.0", "Se instala dentro de cada proyecto; no hace falta instalarlo aparte"]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Tener Node «instalado» no basta: tiene que ser una versión compatible. Al preparar este tutorial, el ordenador tenía Node 22.14.0, que es demasiado antigua para Angular 22 (pide 22.22.3 o superior dentro de la rama 22). Hubo que actualizar Node antes de poder instalar el CLI. Si ves un error que menciona <em>«Node.js version … is not supported»</em>, es esto.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En la web de Node.js verás varias versiones con etiquetas:</p><ul><li><strong>LTS</strong> (<em>Long Term Support</em>): versiones pares, con soporte durante años. <strong>Es la que debes elegir.</strong></li><li><strong>Current</strong>: versiones impares con las últimas novedades, pero con soporte corto.</li><li><strong>EOL</strong> (<em>End Of Life</em>): ya sin soporte. Evítalas.</li><li><strong>Alpha</strong>: en pruebas, no apta para trabajar.</li></ul>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/01-nodejs-descarga.png",
+      "alt": "Página de descarga de nodejs.org con el selector de versiones desplegado: v27 Alpha, v26.15.0 LTS, v25.9.0 EOL, v24.24.0 LTS y v23.11.1 EOL",
+      "pie": "nodejs.org/es/download: elige la versión LTS más reciente (aquí, la 26.15.0)."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 1: instalar Node.js (Windows)"
+    },
+    {
+      "tipo": "texto",
+      "html": "<ol><li>Entra en <a href=\"https://nodejs.org/es/download\" target=\"_blank\" rel=\"noopener\">nodejs.org/es/download</a> y descarga el <strong>instalador de Windows (.msi)</strong> de la versión LTS.</li><li>Ejecútalo y acepta la licencia y la carpeta por defecto (<code>C:\\Program Files\\nodejs\\</code>).</li><li>En la pantalla <em>Custom Setup</em> deja todo marcado. Lo importante es <strong>Add to PATH</strong>, que permite usar <code>node</code> y <code>npm</code> desde cualquier terminal (lo explicamos más abajo).</li><li>En <em>Tools for Native Modules</em> <strong>no hace falta</strong> marcar la casilla: instala Python, las herramientas de compilación de Visual Studio y Chocolatey, y Angular no los necesita.</li><li>Termina la instalación.</li></ol>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/02-node-path.png",
+      "alt": "Pantalla Custom Setup del instalador de Node.js con las opciones Node.js runtime, npm package manager, Online documentation shortcuts y Add to PATH (Node.js and npm, npm modules)",
+      "pie": "Custom Setup: la opción «Add to PATH» añade Node.js y la carpeta de paquetes globales de npm al PATH."
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/03-node-tools.png",
+      "alt": "Pantalla Tools for Native Modules del instalador de Node.js con la casilla de instalación automática sin marcar",
+      "pie": "Tools for Native Modules: déjala sin marcar."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿macOS o Linux?</strong> Puedes usar el instalador de nodejs.org (macOS) o, mejor, un gestor de versiones como <a href=\"https://github.com/Schniz/fnm\" target=\"_blank\" rel=\"noopener\">fnm</a> o <a href=\"https://github.com/nvm-sh/nvm\" target=\"_blank\" rel=\"noopener\">nvm</a>, que permiten tener varias versiones de Node y cambiar entre ellas. La propia página de descarga muestra los comandos para cada sistema.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 2: comprobar la instalación"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Abre una terminal <strong>nueva</strong> (Símbolo del sistema, PowerShell o la terminal de VS Code) y ejecuta:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "node -v\nnpm -v"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/04-node-versions.png",
+      "alt": "Terminal con node -v mostrando v26.15.0 y npm -v mostrando 11.21.3",
+      "pie": "Si ves los números de versión, Node.js y npm están listos."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Si la terminal dice que <code>node</code> «no se reconoce como un comando», cierra <strong>todas</strong> las terminales (y VS Code) y ábrelas de nuevo. Las terminales leen el PATH al abrirse, así que una terminal abierta antes de instalar no ve los cambios.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 3: instalar Angular CLI"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El CLI se instala con npm de forma <strong>global</strong> (opción <code>-g</code>): así el comando <code>ng</code> está disponible en cualquier carpeta, no solo dentro de un proyecto.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "npm install -g @angular/cli"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/05-angular-install.png",
+      "alt": "Terminal ejecutando npm install -g @angular/cli con el resultado added 99 packages in 12s",
+      "pie": "Instalación del CLI: npm descarga el paquete @angular/cli y sus dependencias."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Comprueba que funciona con <code>ng version</code>. Además de la versión del CLI, te muestra la de Node, la de npm y tu sistema operativo; es lo primero que conviene mirar cuando algo falla.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng version"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/06-angular-version.png",
+      "alt": "Salida de ng version: Angular CLI 22.3.0, Node.js 26.15.0, Package Manager npm 11.21.3, Operating System win32 x64",
+      "pie": "ng version confirma que el CLI 22.3.0 funciona con Node 26.15.0."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Las variables de entorno: el PATH"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cuando escribes <code>node</code> o <code>ng</code> en una terminal, el sistema busca un programa con ese nombre en las carpetas que aparecen en la variable de entorno <strong>PATH</strong>, en orden. Si no lo encuentra en ninguna, da el error «no se reconoce como un comando».</p><p>El instalador de Node.js añadió dos rutas:</p><ul><li><code>C:\\Program Files\\nodejs\\</code> en el PATH <strong>del sistema</strong>. Ahí están <code>node.exe</code> y <code>npm</code>.</li><li><code>C:\\Users\\&lt;tu-usuario&gt;\\AppData\\Roaming\\npm</code> en el PATH <strong>de tu usuario</strong>. Ahí instala npm los paquetes globales, como el comando <code>ng</code> del CLI.</li></ul><p>Para verlas: pulsa la tecla Windows, escribe <em>«variables de entorno»</em>, abre <em>Editar las variables de entorno del sistema</em> → <em>Variables de entorno…</em>, selecciona <code>Path</code> (arriba las de usuario, abajo las del sistema) y pulsa <em>Editar</em>.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/07-path.png",
+      "alt": "Ventana Editar variable de entorno con el Path del usuario; resaltada la ruta AppData\\Roaming\\npm dentro de la carpeta del usuario",
+      "pie": "PATH del usuario: la carpeta de paquetes globales de npm (donde vive el comando ng)."
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/08-path2.png",
+      "alt": "Ventana Editar variable de entorno con el Path del sistema; resaltada la ruta C:\\Program Files\\nodejs\\",
+      "pie": "PATH del sistema: la carpeta de instalación de Node.js."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Error típico en PowerShell:</strong> <em>«No se puede cargar el archivo …\\npm\\ng.ps1 porque la ejecución de scripts está deshabilitada en este sistema»</em>. Windows bloquea por defecto los scripts de PowerShell. Se soluciona permitiéndolos para tu usuario (solo una vez):</p><pre><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code></pre><p>Otra opción es usar el Símbolo del sistema (<code>cmd</code>) en lugar de PowerShell.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 4: crear tu primera aplicación"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ve a la carpeta donde guardes tus proyectos y ejecuta <code>ng new</code> seguido del nombre de la app:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "cd C:\\dev\nng new hola-angular"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La <strong>primera vez</strong> que uses <code>ng new</code>, antes de nada el CLI te preguntará si quieres compartir datos de uso seudónimos con el equipo de Angular (<em>«Would you like to share pseudonymous usage data…?»</em>). Responde lo que prefieras: no afecta al funcionamiento. Si pulsas Enter sin escribir nada, se toma la respuesta por defecto, la que aparece en mayúscula (<code>N</code>, no). Puedes cambiarlo después con <code>ng analytics enable</code> o <code>ng analytics disable</code>.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Después vienen las preguntas sobre el proyecto. Para este tutorial:</p><ul><li><strong>Which stylesheet system would you like to use?</strong> → <em>Sass (SCSS)</em>. Es CSS con extras (variables, anidación). Si prefieres CSS normal, también vale.</li><li><strong>Do you want to enable Server-Side Rendering (SSR) and Static Site Generation (SSG/Prerendering)?</strong> → <em>No</em>. El renderizado en servidor queda fuera de este tutorial.</li><li><strong>Which AI tools should Angular integrate with?</strong> → <em>None</em>. Si usas un asistente de IA para programar (Claude Code, Cursor, Gemini CLI, Codex, Copilot en VS Code), puedes elegirlo y el CLI creará un archivo de instrucciones con las buenas prácticas de Angular moderno para que el asistente las siga. No es necesario para el tutorial.</li></ul><p>También puedes dar las respuestas directamente como opciones: <code>ng new hola-angular --style=scss --ssr=false --ai-config=none</code>.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/09-ng-new.png",
+      "alt": "Terminal PowerShell ejecutando ng new hola-angular: pregunta de analytics respondida No, estilos Sass (SCSS), SSR No, herramientas de IA None, y a continuación la lista de archivos creados y la instalación de paquetes con npm",
+      "pie": "ng new: las cuatro preguntas, los archivos que crea y la instalación de dependencias."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Al terminar, <code>ng new</code> habrá:</p><ol><li>Creado la carpeta <code>hola-angular</code> con todos los archivos del proyecto.</li><li>Descargado las dependencias en <code>node_modules</code> (puede tardar un par de minutos).</li><li>Iniciado un repositorio Git con un primer commit, si tienes Git instalado.</li></ol>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>No crees el proyecto dentro de OneDrive, Dropbox o Google Drive.</strong> La carpeta <code>node_modules</code> contiene decenas de miles de archivos; el programa de sincronización intentará subirlos todos y puede bloquearlos mientras npm trabaja, causando errores raros y mucha lentitud. Usa una carpeta local como <code>C:\\dev</code>. Para tener copia de seguridad, usa Git y GitHub.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 5: arrancar la aplicación"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "cd hola-angular\nng serve"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>ng serve</code> compila la aplicación y arranca un <strong>servidor de desarrollo</strong>. Cuando termine verás la dirección <code>http://localhost:4200/</code>: ábrela en el navegador.</p><ul><li>El servidor se queda en marcha y <strong>recarga la página sola</strong> cada vez que guardas un archivo.</li><li>Para pararlo, pulsa <code>Ctrl + C</code> en la terminal.</li><li><code>ng serve --open</code> (o <code>-o</code>) abre el navegador automáticamente.</li><li><code>ng serve --port 4300</code> usa el puerto que tú elijas.</li><li>En la terminal, <code>h</code> + Enter muestra los atajos disponibles mientras el servidor está en marcha.</li></ul><p><strong>¿Puerto 4200 ocupado?</strong> Solo un programa puede usar cada puerto. Si ya tienes otra app con <code>ng serve</code> en marcha, el CLI avisa con <em>«Port 4200 is already in use. Would you like to use a different port?»</em>. Si respondes que sí, elige un puerto libre al azar: fíjate en la dirección que muestra la línea <code>Local:</code>, porque ya no será 4200.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/10-ng-serve.png",
+      "alt": "Terminal con ng serve: avisa de que el puerto 4200 está en uso, se acepta usar otro, compila main.js y styles.css y queda escuchando en http://localhost:57981/",
+      "pie": "ng serve con el puerto 4200 ocupado: el CLI ofrece otro (aquí, 57981) y queda vigilando los cambios."
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/11-plantilla.png",
+      "alt": "Navegador mostrando la página de bienvenida de Angular: logo, Hello, hola-angular, Congratulations! Your app is running, y enlaces a la documentación, tutoriales, buenas prácticas para IA, CLI, Angular Language Service y Angular DevTools",
+      "pie": "La página de bienvenida que genera la plantilla."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Qué hay en la plantilla"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Abre la carpeta <code>hola-angular</code> en VS Code. Por ahora solo te interesan estos archivos (en la lección 2 los veremos todos):</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Archivo", "Qué es"],
+      "filas": [
+        ["<code>src/index.html</code>", "La única página HTML de la app. Contiene la etiqueta <code>&lt;app-root&gt;</code>, donde Angular dibuja todo."],
+        ["<code>src/main.ts</code>", "El punto de entrada: arranca Angular con el componente raíz."],
+        ["<code>src/app/app.ts</code>", "El componente raíz (<code>App</code>): su lógica en TypeScript."],
+        ["<code>src/app/app.html</code>", "La plantilla del componente raíz: lo que ves en pantalla."],
+        ["<code>src/app/app.scss</code>", "Los estilos del componente raíz."],
+        ["<code>src/app/app.spec.ts</code>", "Las pruebas automáticas del componente raíz."],
+        ["<code>src/styles.scss</code>", "Estilos globales, para toda la aplicación."]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 6: limpiar la plantilla"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La página de bienvenida sirve para comprobar que todo funciona, pero no vas a construir tu app sobre ella. Vamos a dejarla en blanco. Con <code>ng serve</code> en marcha, verás cada cambio en el navegador al guardar.</p><p><strong>1. Vacía la plantilla del componente raíz.</strong> <code>app.html</code> tiene más de 300 líneas de HTML y CSS de la página de bienvenida. Bórralas todas y deja solo esto:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n\n<router-outlet />"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><code>&lt;router-outlet /&gt;</code> es el hueco donde el router mostrará cada página de la app. Todavía no tienes páginas, pero déjalo: lo usarás en la lección 7.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>2. Quita lo que ya no se usa del componente.</strong> En <code>app.ts</code>, la propiedad <code>title</code> solo servía para la página de bienvenida:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component } from '@angular/core';\nimport { RouterOutlet } from '@angular/router';\n\n@Component({\n  imports: [RouterOutlet],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>3. Ajusta la prueba.</strong> La plantilla incluye un test que comprueba que el <code>&lt;h1&gt;</code> dice <em>«Hello, hola-angular»</em>. Como lo has cambiado, <code>ng test</code> fallaría. Actualiza el texto esperado en <code>app.spec.ts</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.spec.ts (fragmento)",
+      "codigo": "it('should render title', async () => {\n  const fixture = TestBed.createComponent(App);\n  await fixture.whenStable();\n  const compiled = fixture.nativeElement as HTMLElement;\n  expect(compiled.querySelector('h1')?.textContent).toContain('¡Hola, mundo!');\n});"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Este paso se olvida a menudo: la app funciona perfectamente, pero los tests fallan sin que esté claro por qué. Cuando cambies una plantilla, revisa su <code>.spec.ts</code>.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>4. Pon título e idioma a la página.</strong> En <code>src/index.html</code>, cambia el idioma a español y el texto de la pestaña del navegador:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/index.html (fragmento)",
+      "codigo": "<html lang=\"es\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <title>Hola Angular</title>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Opcionalmente, puedes sustituir el icono <code>public/favicon.ico</code> por el tuyo.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso 7: tu primer componente con el CLI"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ya tienes tu «Hola Mundo», pero todo está en el componente raíz. Lo normal en Angular es dividir la interfaz en muchos componentes pequeños. No hace falta crearlos a mano: el CLI genera los archivos con la estructura correcta. Abre <strong>otra terminal</strong> (deja <code>ng serve</code> funcionando) y ejecuta:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng generate component saludo\n\n# Forma abreviada, equivalente:\nng g c saludo"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Salida",
+      "codigo": "CREATE src/app/saludo/saludo.html (22 bytes)\nCREATE src/app/saludo/saludo.scss (0 bytes)\nCREATE src/app/saludo/saludo.spec.ts (554 bytes)\nCREATE src/app/saludo/saludo.ts (196 bytes)"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El CLI ha creado una carpeta con los cuatro archivos de un componente: lógica (<code>.ts</code>), plantilla (<code>.html</code>), estilos (<code>.scss</code>) y pruebas (<code>.spec.ts</code>). El componente generado ya está listo para usarse:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.ts",
+      "codigo": "import { Component } from '@angular/core';\n\n@Component({\n  imports: [],\n  selector: 'app-saludo',\n  styleUrl: './saludo.scss',\n  templateUrl: './saludo.html',\n})\nexport class Saludo {}"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Hasta Angular 19, el CLI generaba <code>saludo.component.ts</code> con la clase <code>SaludoComponent</code>. Desde Angular 20 los nombres son más cortos: <code>saludo.ts</code> y <code>Saludo</code>. En internet verás muchos ejemplos con el formato antiguo; ambos funcionan.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora úsalo. Primero cambia su contenido:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/saludo/saludo.html",
+      "codigo": "<p>Este es mi primer componente 🎉</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para usar un componente dentro de otro hay que hacer dos cosas: <strong>importarlo</strong> en el array <code>imports</code> del componente que lo usa y <strong>escribir su selector</strong> como si fuera una etiqueta HTML.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component } from '@angular/core';\nimport { RouterOutlet } from '@angular/router';\nimport { Saludo } from './saludo/saludo';\n\n@Component({\n  imports: [RouterOutlet, Saludo],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n<app-saludo />\n\n<router-outlet />"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-01/12-hola-mundo.png",
+      "alt": "Navegador mostrando el título ¡Hola, mundo! y debajo el texto Este es mi primer componente",
+      "pie": "Resultado final: la plantilla limpia y el componente Saludo en pantalla."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Si olvidas añadir <code>Saludo</code> a <code>imports</code>, la compilación falla con un error que dice que <code>'app-saludo' is not a known element</code>. Es uno de los errores más habituales al empezar.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Algunas opciones útiles de <code>ng generate component</code>:</p><ul><li><code>--skip-tests</code>: no genera el archivo <code>.spec.ts</code>.</li><li><code>--inline-template</code> y <code>--inline-style</code>: pone la plantilla y los estilos dentro del <code>.ts</code>, en lugar de en archivos aparte.</li><li><code>--dry-run</code>: muestra qué archivos crearía, sin crearlos. Útil para probar.</li></ul><p>Con <code>ng generate</code> se pueden crear también servicios (<code>ng g s</code>), pipes, guards y más; los irás viendo en sus lecciones.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa los comandos para instalar el CLI, crear un proyecto, arrancarlo abriendo el navegador y generar un componente. Puedes usar la forma larga o la abreviada.</p>",
+      "codigo": "npm install [[-g|--global]] @angular/cli\nng [[new]] mi-app\ncd mi-app\nng [[serve|s]] --open\nng [[generate|g]] [[component|c]] cabecera"
+    },
+    {
+      "tipo": "practica",
+      "id": "01-hola-mundo",
+      "titulo": "Tu «Hola Mundo» en Angular",
+      "html": "<p>Repite en tu ordenador todo lo de esta lección. Marca cada paso al completarlo: tu avance se guarda en este navegador.</p>",
+      "pasos": [
+        "<code>node -v</code> muestra una versión compatible con Angular 22 (22.22.3+, 24.15.0+ o 26+).",
+        "<code>ng version</code> muestra Angular CLI 22.",
+        "Has creado el proyecto con <code>ng new hola-angular</code> en una carpeta fuera de OneDrive.",
+        "<code>ng serve</code> funciona y ves la página de bienvenida en <code>http://localhost:4200</code>.",
+        "Has limpiado <code>app.html</code> y <code>app.ts</code> y ves «¡Hola, mundo!».",
+        "Has actualizado <code>app.spec.ts</code> y <code>ng test</code> pasa sin errores.",
+        "Has generado el componente <code>saludo</code> con el CLI y se ve en la página.",
+        "Extra: crea otro componente <code>despedida</code> y muéstralo debajo de <code>saludo</code>."
+      ],
+      "stackblitz": "https://stackblitz.com/fork/angular"
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Para qué necesita Angular que instales Node.js?",
+          "opciones": [
+            "Para que la aplicación funcione en el navegador del usuario",
+            "Para ejecutar las herramientas de desarrollo (CLI, compilación, servidor de desarrollo)",
+            "Para conectar Angular con una base de datos",
+            "No lo necesita: es opcional"
+          ],
+          "correcta": 1,
+          "explicacion": "Node.js ejecuta el CLI y las herramientas de compilación en tu ordenador. La app compilada es HTML, CSS y JavaScript que se ejecuta en el navegador, sin Node."
+        },
+        {
+          "pregunta": "Tras instalar el CLI, la terminal dice que «ng no se reconoce como un comando». ¿Qué es lo primero que deberías comprobar?",
+          "opciones": [
+            "Reinstalar Windows",
+            "Que la terminal se abrió después de instalar y que la carpeta de paquetes globales de npm está en el PATH",
+            "Que el proyecto tiene la carpeta node_modules",
+            "Que tienes conexión a internet"
+          ],
+          "correcta": 1,
+          "explicacion": "El comando ng vive en la carpeta de paquetes globales de npm (AppData\\Roaming\\npm en Windows). Tiene que estar en el PATH, y la terminal tiene que abrirse de nuevo para ver los cambios."
+        },
+        {
+          "pregunta": "¿Qué hace ng serve?",
+          "opciones": [
+            "Publica la aplicación en internet",
+            "Crea un proyecto nuevo",
+            "Compila la app y arranca un servidor de desarrollo que recarga al guardar cambios",
+            "Ejecuta las pruebas automáticas"
+          ],
+          "correcta": 2,
+          "explicacion": "ng serve es para desarrollar en local (por defecto en http://localhost:4200). Para publicar se usa ng build, que verás en la lección 10."
+        },
+        {
+          "pregunta": "Has generado el componente saludo con ng g c saludo y has escrito <app-saludo /> en app.html, pero la compilación falla. ¿Qué falta?",
+          "opciones": [
+            "Reiniciar el ordenador",
+            "Añadir Saludo al array imports del componente App",
+            "Registrar el componente en index.html",
+            "Volver a ejecutar ng new"
+          ],
+          "correcta": 1,
+          "explicacion": "Los componentes standalone deben importarse en el componente que los usa: imports: [RouterOutlet, Saludo]."
+        }
+      ]
+    }
+  ]
+}

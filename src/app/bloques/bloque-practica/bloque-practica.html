@@ -1,0 +1,29 @@
+<section class="practica" [class.terminada]="terminada()">
+  <header>
+    <h3>🛠️ Práctica: {{ bloque().titulo }}</h3>
+    <span class="contador">{{ hechos() }}/{{ bloque().pasos.length }}</span>
+  </header>
+
+  <div class="texto" [innerHTML]="bloque().html"></div>
+
+  <ol>
+    @for (paso of bloque().pasos; track $index) {
+      <li>
+        <label [class.hecho]="marcados()[$index]">
+          <input type="checkbox" [checked]="marcados()[$index]" (change)="alternar($index)" />
+          <span class="texto" [innerHTML]="paso"></span>
+        </label>
+      </li>
+    }
+  </ol>
+
+  @if (terminada()) {
+    <p class="fin">🎉 ¡Práctica terminada!</p>
+  }
+
+  @if (bloque().stackblitz; as url) {
+    <p class="stackblitz">
+      ¿No puedes instalar nada ahora? <a [href]="url" target="_blank" rel="noopener">Hazla en StackBlitz ↗</a>
+    </p>
+  }
+</section>

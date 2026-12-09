@@ -1,0 +1,29 @@
+<section class="ejercicio">
+  <h3>✏️ Completa el código</h3>
+  <div class="texto" [innerHTML]="bloque().enunciado"></div>
+
+  <!-- Dentro de <pre> cada espacio cuenta: por eso esta parte está escrita sin saltos de línea -->
+  <pre><code>@for (s of segmentos(); track $index) {@if (s.tipo === 'texto') {<span>{{ s.texto }}</span>} @else {<input
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          [attr.aria-label]="'Hueco ' + (s.indice + 1)"
+          [style.width.ch]="ancho(s.respuestas)"
+          [value]="valores()[s.indice] ?? ''"
+          [class.ok]="comprobado() && correctos()[s.indice]"
+          [class.mal]="comprobado() && !correctos()[s.indice]"
+          (input)="escribir(s.indice, $any($event.target).value)"
+          (keydown.enter)="comprobado.set(true)"
+        />}}</code></pre>
+
+  <div class="acciones">
+    <button type="button" class="principal" (click)="comprobado.set(true)">Comprobar</button>
+    <button type="button" (click)="verSolucion()">Ver solución</button>
+    <button type="button" (click)="reiniciar()">Borrar</button>
+    @if (comprobado()) {
+      <span class="resultado" [class.ok]="aciertos() === total()">
+        {{ aciertos() === total() ? '✔ ¡Todo correcto!' : aciertos() + ' de ' + total() + ' huecos correctos' }}
+      </span>
+    }
+  </div>
+</section>

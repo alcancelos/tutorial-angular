@@ -72,6 +72,28 @@ export interface BloqueQuiz {
   preguntas: PreguntaQuiz[];
 }
 
+/**
+ * Ejercicio de completar código. En `codigo`, cada hueco se escribe [[respuesta]];
+ * si se aceptan varias respuestas: [[respuesta1|respuesta2]].
+ */
+export interface BloqueCompletar {
+  tipo: 'completar';
+  enunciado: string;
+  codigo: string;
+}
+
+/** Práctica guiada en la máquina del alumno, con checklist de pasos. */
+export interface BloquePractica {
+  tipo: 'practica';
+  /** Identifica la práctica para guardar los pasos marcados en localStorage. */
+  id: string;
+  titulo: string;
+  html: string;
+  pasos: string[];
+  /** Enlace opcional para hacerla en el navegador (StackBlitz). */
+  stackblitz?: string;
+}
+
 /** Unión discriminada por `tipo`: cada variante se pinta con su propio componente. */
 export type Bloque =
   | BloqueTexto
@@ -80,4 +102,6 @@ export type Bloque =
   | BloqueAviso
   | BloqueImagen
   | BloqueTabla
-  | BloqueQuiz;
+  | BloqueQuiz
+  | BloqueCompletar
+  | BloquePractica;

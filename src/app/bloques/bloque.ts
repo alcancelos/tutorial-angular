@@ -7,6 +7,8 @@ import { BloqueAviso } from './bloque-aviso/bloque-aviso';
 import { BloqueImagen } from './bloque-imagen/bloque-imagen';
 import { BloqueTabla } from './bloque-tabla/bloque-tabla';
 import { BloqueQuiz } from './bloque-quiz/bloque-quiz';
+import { BloqueCompletar } from './bloque-completar/bloque-completar';
+import { BloquePractica } from './bloque-practica/bloque-practica';
 
 /**
  * Recibe un bloque cualquiera y delega en el componente de su tipo.
@@ -14,7 +16,17 @@ import { BloqueQuiz } from './bloque-quiz/bloque-quiz';
  */
 @Component({
   selector: 'app-bloque',
-  imports: [BloqueTexto, BloqueTitulo, BloqueCodigo, BloqueAviso, BloqueImagen, BloqueTabla, BloqueQuiz],
+  imports: [
+    BloqueTexto,
+    BloqueTitulo,
+    BloqueCodigo,
+    BloqueAviso,
+    BloqueImagen,
+    BloqueTabla,
+    BloqueQuiz,
+    BloqueCompletar,
+    BloquePractica,
+  ],
   template: `
     @let b = bloque();
     @switch (b.tipo) {
@@ -25,6 +37,8 @@ import { BloqueQuiz } from './bloque-quiz/bloque-quiz';
       @case ('imagen') { <app-bloque-imagen [bloque]="b" /> }
       @case ('tabla') { <app-bloque-tabla [bloque]="b" /> }
       @case ('quiz') { <app-bloque-quiz [bloque]="b" /> }
+      @case ('completar') { <app-bloque-completar [bloque]="b" /> }
+      @case ('practica') { <app-bloque-practica [bloque]="b" /> }
     }
   `,
 })

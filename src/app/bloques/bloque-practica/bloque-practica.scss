@@ -1,0 +1,74 @@
+.practica {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--info);
+  border-radius: var(--radio);
+  background: var(--fondo-suave);
+
+  &.terminada {
+    border-left-color: var(--exito);
+  }
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+
+  h3 {
+    margin: 0 0 0.75rem;
+  }
+}
+
+.contador {
+  font-weight: 600;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+ol {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li + li {
+  margin-top: 0.4rem;
+}
+
+label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radio);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fondo);
+  }
+
+  &.hecho .texto {
+    color: var(--texto-suave);
+    text-decoration: line-through;
+  }
+}
+
+input {
+  margin-top: 0.35rem;
+  accent-color: var(--exito);
+}
+
+.fin {
+  margin: 1rem 0 0;
+  font-weight: 600;
+  color: var(--exito);
+}
+
+.stackblitz {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}

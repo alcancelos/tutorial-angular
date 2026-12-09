@@ -13,7 +13,7 @@
     "titulo": "Prepara tu entorno y crea tu primera app",
     "descripcion": "Node, npm y Angular CLI. Crea, arranca y limpia tu primera aplicación.",
     "duracion": 25,
-    "disponible": false
+    "disponible": true
   },
   {
     "id": "02-estructura-del-proyecto",
