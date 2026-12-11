@@ -1,0 +1,359 @@
+{
+  "id": "08-formularios",
+  "numero": 8,
+  "titulo": "Formularios",
+  "duracion": 30,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Casi todas las aplicaciones piden datos al usuario: registrarse, buscar, comprar, escribir un mensaje… Un formulario no es solo una lista de <code>&lt;input&gt;</code>: hay que guardar lo que se escribe, <strong>validarlo</strong>, mostrar los errores en el momento adecuado y decidir qué pasa al enviarlo. En esta lección vas a añadir a <code>hola-angular</code> una página de contacto con <strong>Signal Forms</strong>, la forma de hacer formularios de Angular 22.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Tres formas de hacer formularios"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Angular ha tenido varias APIs de formularios a lo largo de su historia, y hoy conviven tres:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["API", "Desde", "Cómo funciona"],
+      "filas": [
+        ["<strong>Template-driven forms</strong>", "Angular 2 (2016)", "El formulario se define en la plantilla con <code>ngModel</code>. Sencillo para formularios pequeños, pero difícil de probar y de validar cuando crece."],
+        ["<strong>Reactive Forms</strong>", "Angular 2 (2016)", "El formulario se define en el código con <code>FormGroup</code> y <code>FormControl</code>. Es la más usada en el código que encontrarás hoy."],
+        ["<strong>Signal Forms</strong>", "Estable en Angular 22", "El formulario se construye alrededor de un <strong>signal</strong> con tus datos. Es la más nueva y encaja con todo lo que has aprendido en este tutorial."]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿Por qué Signal Forms?</strong> Apareció de forma experimental en Angular 21 y es estable desde Angular 22. Como el resto de este tutorial usa signals, es la opción más coherente. Pero Reactive Forms <strong>no está obsoleto</strong> y lo vas a encontrar en casi todos los proyectos existentes, así que al final de la lección verás el mismo formulario hecho con Reactive Forms para que sepas reconocerlo.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "La idea: un signal con tus datos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Con Signal Forms, el punto de partida no es el formulario sino <strong>los datos</strong>. Primero describes qué información quieres recoger con una interfaz de TypeScript y la guardas en un signal. Después, la función <code>form()</code> construye el formulario a partir de ese signal:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "interface Mensaje {\n  nombre: string;\n  email: string;\n}\n\nmensaje = signal<Mensaje>({ nombre: '', email: '' });\nformulario = form(this.mensaje);\n\n// formulario.nombre → el campo «nombre»\n// formulario.email  → el campo «email»"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El formulario tiene <strong>la misma forma que tus datos</strong>: hay un campo por cada propiedad. Y no guarda una copia: cuando el usuario escribe en el campo <code>nombre</code>, se actualiza directamente el signal <code>mensaje</code>, y si cambias el signal desde el código, el campo se actualiza en pantalla. Tus datos son la única <strong>fuente de verdad</strong>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "La página de contacto"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Vas a crear una página <code>/contacto</code> con cinco campos de tipos distintos: texto, email, una lista desplegable, un área de texto y una casilla. Empieza generando el componente:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng g c paginas/contacto"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Añade la ruta en <code>app.routes.ts</code> (antes del comodín <code>**</code>, recuerda que el orden importa) y un enlace en el menú de <code>app.html</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.routes.ts (fragmento)",
+      "codigo": "import { Contacto } from './paginas/contacto/contacto';\n\n// …dentro de routes, antes de { path: '**', … }\n{ path: 'contacto', component: Contacto, title: 'Contacto' },"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html (fragmento)",
+      "codigo": "<nav>\n  <a routerLink=\"/\" routerLinkActive=\"activo\" [routerLinkActiveOptions]=\"{ exact: true }\">Saludos</a>\n  <a routerLink=\"/contacto\" routerLinkActive=\"activo\">Contacto</a>\n  <a routerLink=\"/acerca\" routerLinkActive=\"activo\">Acerca de</a>\n</nav>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora el componente. Todo lo de Signal Forms se importa de <code>@angular/forms/signals</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/paginas/contacto/contacto.ts",
+      "codigo": "import { Component, signal } from '@angular/core';\nimport { JsonPipe } from '@angular/common';\nimport { FormField, FormRoot, email, form, minLength, required, validate } from '@angular/forms/signals';\n\ninterface Mensaje {\n  nombre: string;\n  email: string;\n  motivo: string;\n  texto: string;\n  acepto: boolean;\n}\n\nconst VACIO: Mensaje = { nombre: '', email: '', motivo: 'duda', texto: '', acepto: false };\n\n@Component({\n  imports: [FormField, FormRoot, JsonPipe],\n  selector: 'app-contacto',\n  styleUrl: './contacto.scss',\n  templateUrl: './contacto.html',\n})\nexport class Contacto {\n  mensaje = signal<Mensaje>({ ...VACIO });\n  enviado = signal<Mensaje | null>(null);\n\n  formulario = form(\n    this.mensaje,\n    // 1. Las reglas de validación\n    (m) => {\n      required(m.nombre, { message: 'Escribe tu nombre' });\n      validate(m.nombre, ({ value }) =>\n        /\\d/.test(value()) ? { kind: 'numeros', message: 'El nombre no puede llevar números' } : undefined,\n      );\n      required(m.email, { message: 'Escribe tu email' });\n      email(m.email, { message: 'Ese email no es válido' });\n      required(m.texto, { message: 'Escribe tu mensaje' });\n      minLength(m.texto, 10, { message: 'Escribe al menos 10 caracteres' });\n      required(m.acepto, { message: 'Tienes que aceptar las condiciones' });\n    },\n    // 2. Qué hacer al enviar\n    {\n      submission: {\n        action: async () => {\n          this.enviado.set(this.mensaje());\n          this.formulario().reset({ ...VACIO });\n          return undefined;\n        },\n      },\n    },\n  );\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>form()</code> recibe tres cosas: el signal con los datos, una función con las <strong>reglas</strong> (el <em>schema</em>) y unas opciones, entre ellas qué hacer al enviar. Las verás una a una. Antes, la plantilla:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/contacto/contacto.html",
+      "codigo": "<h2>Contacto</h2>\n\n<form [formRoot]=\"formulario\">\n  <label>\n    Nombre\n    <input [formField]=\"formulario.nombre\" />\n  </label>\n  @if (formulario.nombre().touched()) {\n    @for (error of formulario.nombre().errors(); track error.kind) {\n      <p class=\"error\">{{ error.message }}</p>\n    }\n  }\n\n  <label>\n    Email\n    <input type=\"email\" [formField]=\"formulario.email\" />\n  </label>\n  @if (formulario.email().touched()) {\n    @for (error of formulario.email().errors(); track error.kind) {\n      <p class=\"error\">{{ error.message }}</p>\n    }\n  }\n\n  <label>\n    Motivo\n    <select [formField]=\"formulario.motivo\">\n      <option value=\"duda\">Una duda</option>\n      <option value=\"sugerencia\">Una sugerencia</option>\n      <option value=\"otro\">Otro</option>\n    </select>\n  </label>\n\n  <label>\n    Mensaje\n    <textarea rows=\"4\" [formField]=\"formulario.texto\"></textarea>\n  </label>\n  @if (formulario.texto().touched()) {\n    @for (error of formulario.texto().errors(); track error.kind) {\n      <p class=\"error\">{{ error.message }}</p>\n    }\n  }\n\n  <label class=\"casilla\">\n    <input type=\"checkbox\" [formField]=\"formulario.acepto\" />\n    Acepto las condiciones\n  </label>\n  @if (formulario.acepto().touched()) {\n    @for (error of formulario.acepto().errors(); track error.kind) {\n      <p class=\"error\">{{ error.message }}</p>\n    }\n  }\n\n  <button type=\"submit\">Enviar</button>\n</form>\n\n@if (enviado(); as m) {\n  <p class=\"ok\">¡Gracias, {{ m.nombre }}! Hemos recibido tu mensaje.</p>\n}\n\n<pre>{{ mensaje() | json }}</pre>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "scss",
+      "archivo": "src/app/paginas/contacto/contacto.scss",
+      "codigo": "form {\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n  max-width: 400px;\n}\n\nlabel {\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\n\n.casilla {\n  flex-direction: row;\n  align-items: center;\n}\n\n.error {\n  margin: 0;\n  color: #c3002f;\n  font-size: 0.9rem;\n}\n\n.ok {\n  color: green;\n  font-weight: bold;\n}"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Conectar los campos: [formField]"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La directiva <code>[formField]</code> conecta un elemento HTML con un campo del formulario, en los dos sentidos: lo que escribes llega al signal y lo que hay en el signal se ve en el elemento. Funciona igual con <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;select&gt;</code> y casillas: en una casilla, el valor es un <code>boolean</code>.</p><p>El <code>&lt;pre&gt;</code> del final muestra el signal <code>mensaje</code> en formato JSON. Escribe en los campos y verás cómo cambia a cada tecla: es la prueba de que el formulario escribe directamente en tus datos. Cuando termines la lección puedes quitarlo.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Si olvidas importar <code>FormField</code> en el componente, Angular da un error por cada elemento:</p><pre><code>NG8002: Can't bind to 'formField' since it isn't a known property of 'input'.</code></pre>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Validación"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La función que pasas como segundo argumento a <code>form()</code> recibe <code>m</code>, un mapa de los campos, y en ella declaras las reglas. Angular trae validadores para los casos habituales:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Validador", "Qué comprueba"],
+      "filas": [
+        ["<code>required(campo)</code>", "Que no esté vacío. En una casilla, que esté marcada."],
+        ["<code>email(campo)</code>", "Que tenga formato de email."],
+        ["<code>minLength(campo, n)</code> / <code>maxLength(campo, n)</code>", "Longitud mínima o máxima del texto."],
+        ["<code>min(campo, n)</code> / <code>max(campo, n)</code>", "Valor mínimo o máximo de un número."],
+        ["<code>pattern(campo, /regex/)</code>", "Que el texto cumpla una expresión regular."]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Los validadores no traen mensaje.</strong> Si escribes solo <code>required(m.nombre)</code>, el error existe, pero su <code>message</code> está vacío: solo tiene un <code>kind</code> (<code>'required'</code>, <code>'email'</code>, <code>'minLength'</code>…). Por eso cada regla lleva <code>{ message: '…' }</code> con el texto que verá el usuario, en su idioma.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Fíjate en que <code>texto</code> tiene dos reglas, <code>required</code> y <code>minLength</code>. Hacen falta las dos porque <code>minLength</code> <strong>no se queja si el campo está vacío</strong>: considera que un campo vacío es opcional. Así puedes tener campos opcionales que, si se rellenan, deben cumplir una regla. Si el campo es obligatorio, añade también <code>required</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Reglas propias: validate()"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para reglas que no cubren los validadores de Angular, usa <code>validate()</code>. Recibe una función que mira el valor del campo (<code>value()</code>, un signal) y devuelve un error o <code>undefined</code> si todo está bien. Un error es un objeto con un <code>kind</code> (un identificador que eliges tú) y un <code>message</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "validate(m.nombre, ({ value }) =>\n  /\\d/.test(value())\n    ? { kind: 'numeros', message: 'El nombre no puede llevar números' }\n    : undefined,\n);"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Como todo son signals, la validación se recalcula sola cada vez que cambia el valor. Y si dentro de <code>validate()</code> lees otros signals, por ejemplo la lista de un servicio, también se recalcula cuando cambian. Lo vas a aprovechar en la práctica.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El estado de cada campo"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cada campo es una función: <code>formulario.nombre()</code> devuelve su <strong>estado</strong>, que es un conjunto de signals:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Signal", "Qué indica"],
+      "filas": [
+        ["<code>value()</code>", "El valor actual del campo."],
+        ["<code>valid()</code> / <code>invalid()</code>", "Si cumple todas sus reglas o no."],
+        ["<code>errors()</code>", "La lista de errores actuales, cada uno con su <code>kind</code> y su <code>message</code>."],
+        ["<code>touched()</code>", "Si el usuario ha entrado en el campo y ha salido de él."],
+        ["<code>dirty()</code>", "Si el usuario ha cambiado el valor."],
+        ["<code>submitting()</code>", "Si el formulario se está enviando en este momento."]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El formulario entero también tiene estado: <code>formulario()</code> sin campo. Por ejemplo, <code>formulario().valid()</code> es <code>true</code> solo si <strong>todos</strong> los campos son válidos.</p><p>¿Por qué la plantilla solo muestra los errores si <code>touched()</code>? Al abrir la página, todos los campos obligatorios están vacíos y, por tanto, son inválidos. Si mostraras los errores desde el principio, el usuario vería el formulario lleno de mensajes rojos antes de haber escrito nada. Esperar a que toque el campo es mucho más amable.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Enviar el formulario"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La directiva <code>[formRoot]</code> en el <code>&lt;form&gt;</code> se encarga del envío. Al pulsar el botón <code>type=\"submit\"</code> (o Intro en un campo):</p><ul><li><strong>Si hay errores</strong>, marca todos los campos como tocados, así que aparecen todos los mensajes de error a la vez, y no envía nada.</li><li><strong>Si todo es válido</strong>, ejecuta la función <code>action</code> que pusiste en <code>submission</code>. En el ejemplo guarda el mensaje en <code>enviado</code> y vacía el formulario con <code>reset()</code>, que además lo deja «sin tocar» para que no aparezcan errores.</li></ul>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-08/25-contacto-errores.png",
+      "alt": "Página de contacto de hola-angular tras pulsar Enviar con el formulario vacío: debajo de cada campo obligatorio aparece su mensaje de error en rojo, y abajo el JSON del modelo con los valores vacíos",
+      "pie": "Al enviar un formulario inválido se marcan todos los campos como tocados y aparecen todos los errores."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><code>action</code> es una función <code>async</code> porque en una app real aquí enviarías los datos a un servidor, algo que tarda (lo verás en la lección 9). Mientras tanto, <code>formulario().submitting()</code> vale <code>true</code>, y puedes usarlo para mostrar «Enviando…». <code>return undefined</code> significa «todo ha ido bien»; también se pueden devolver errores del servidor, pero eso queda fuera de esta lección.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>No olvides <code>[formRoot]</code>.</strong> Sin él, el <code>&lt;form&gt;</code> se comporta como un formulario HTML normal: al enviarlo, el navegador <strong>recarga la página</strong> y Angular arranca de cero. <code>[formRoot]</code> lo evita y además desactiva la validación propia del navegador (añade <code>novalidate</code>), para que los mensajes sean los tuyos.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-08/26-contacto-enviado.png",
+      "alt": "Página de contacto de hola-angular después de enviar el formulario correctamente: los campos vuelven a estar vacíos y aparece en verde el mensaje de agradecimiento con el nombre enviado",
+      "pie": "Tras un envío válido, se muestra la confirmación y reset() deja el formulario como nuevo."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El mismo formulario con Reactive Forms"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Así se escribiría el mismo formulario con Reactive Forms, la API que vas a encontrar en la mayoría de proyectos. No hace falta que lo hagas, solo que sepas leerlo:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "Reactive Forms (para comparar)",
+      "codigo": "import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';\n\n@Component({\n  imports: [ReactiveFormsModule],\n  // …\n})\nexport class Contacto {\n  formulario = new FormGroup({\n    nombre: new FormControl('', { nonNullable: true, validators: Validators.required }),\n    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),\n    texto: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10)] }),\n    acepto: new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue }),\n  });\n\n  enviar() {\n    if (this.formulario.invalid) {\n      this.formulario.markAllAsTouched();\n      return;\n    }\n    console.log(this.formulario.value);\n    this.formulario.reset();\n  }\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "Reactive Forms (para comparar)",
+      "codigo": "<form [formGroup]=\"formulario\" (ngSubmit)=\"enviar()\">\n  <input formControlName=\"nombre\" />\n  @if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('required')) {\n    <p class=\"error\">Escribe tu nombre</p>\n  }\n  <!-- … -->\n  <button type=\"submit\">Enviar</button>\n</form>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["", "Signal Forms", "Reactive Forms"],
+      "filas": [
+        ["Dónde están los datos", "En tu signal; el formulario escribe en él", "Dentro del <code>FormGroup</code>; se leen con <code>formulario.value</code>"],
+        ["Conectar un campo", "<code>[formField]=\"formulario.nombre\"</code>", "<code>formControlName=\"nombre\"</code> dentro de <code>[formGroup]</code>"],
+        ["Validación", "Reglas en una función: <code>required(m.nombre)</code>", "En cada control: <code>Validators.required</code>"],
+        ["Mensajes de error", "En la regla: <code>{ message: '…' }</code>", "En la plantilla, uno por cada tipo de error con <code>hasError()</code>"],
+        ["Leer el estado", "Signals: <code>touched()</code>, <code>valid()</code>", "Propiedades: <code>touched</code>, <code>valid</code>, y observables (<code>valueChanges</code>)"],
+        ["Enviar", "<code>[formRoot]</code> + <code>submission.action</code>", "<code>(ngSubmit)</code> + comprobar <code>invalid</code> a mano"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Las ideas son las mismas (campos, validadores, tocado, válido, enviar), así que lo que has aprendido te sirve para entender cualquiera de las dos.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "¿Y este tutorial?"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial no tiene formularios en sentido estricto, porque no pide datos para enviarlos a ningún sitio. El ejercicio de completar código de cada lección usa <code>&lt;input&gt;</code> sueltos: sus valores se guardan en un signal (un array con una posición por hueco), y el botón «Comprobar» compara las respuestas. Para algo tan sencillo no hace falta una API de formularios: un signal y un evento <code>(input)</code> bastan, como hiciste con el buscador de la lección 5. Los formularios merecen la pena cuando hay varios campos, reglas de validación y un envío.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa un formulario de registro con Signal Forms: usuario obligatorio y contraseña de al menos 8 caracteres.</p>",
+      "codigo": "datos = signal({ usuario: '', clave: '' });\n\nformulario = [[form]](this.datos, (d) => {\n  [[required]](d.usuario, { message: 'Elige un usuario' });\n  required(d.clave, { message: 'Elige una contraseña' });\n  [[minLength]](d.clave, 8, { message: 'Mínimo 8 caracteres' });\n});\n\n<!-- registro.html -->\n<input [[[formField]]]=\"formulario.usuario\" />\n@if (formulario.usuario().[[touched]]()) {\n  @for (error of formulario.usuario().[[errors]](); track error.kind) {\n    <p>{{ error.message }}</p>\n  }\n}"
+    },
+    {
+      "tipo": "practica",
+      "id": "08-formularios",
+      "titulo": "Formularios en hola-angular",
+      "html": "<p>Añade la página de contacto a tu <code>hola-angular</code> y después mejora el campo para añadir nombres.</p>",
+      "pasos": [
+        "Genera <code>paginas/contacto</code>, añade la ruta <code>/contacto</code> y el enlace en el menú.",
+        "Copia el componente, la plantilla y los estilos de la lección.",
+        "Escribe en los campos y observa cómo cambia el JSON del <code>&lt;pre&gt;</code> a cada tecla.",
+        "Entra en «Nombre» y sal sin escribir: aparece el error. Escribe un número en el nombre: aparece el otro error.",
+        "Pulsa «Enviar» con el formulario vacío: aparecen todos los errores a la vez.",
+        "Rellénalo bien y envíalo: aparece el mensaje de gracias y el formulario se vacía.",
+        "Quita temporalmente <code>[formRoot]</code> del <code>&lt;form&gt;</code>, envía y observa cómo se recarga la página. Vuelve a ponerlo.",
+        "Quita <code>{ message: '…' }</code> de una regla y comprueba que el error sigue existiendo, pero sin texto.",
+        "Extra: en <code>Lista</code>, sustituye el <code>&lt;input #campo&gt;</code> de añadir nombres por un formulario con Signal Forms con dos reglas: <code>required</code> y un <code>validate()</code> que use <code>inject(Nombres)</code> para rechazar los nombres que ya están en la lista («Luis ya está en la lista»)."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "Con Signal Forms, ¿dónde se guardan los valores que escribe el usuario?",
+          "opciones": [
+            "En una copia interna del formulario que hay que leer al enviar",
+            "Directamente en el signal que pasaste a form(): es la fuente de verdad",
+            "En localStorage",
+            "En los atributos value de cada <input>"
+          ],
+          "correcta": 1,
+          "explicacion": "form() no guarda una copia: cada cambio en un campo se escribe en tu signal, y cada cambio en el signal se refleja en el campo."
+        },
+        {
+          "pregunta": "Escribes required(m.nombre) sin { message }. ¿Qué pasa cuando el campo está vacío?",
+          "opciones": [
+            "No hay error, porque falta el mensaje",
+            "Hay un error con kind 'required', pero su message está vacío",
+            "Angular muestra «This field is required»",
+            "Da un error de compilación"
+          ],
+          "correcta": 1,
+          "explicacion": "Los validadores de Signal Forms no traen texto: el mensaje que ve el usuario lo pones tú con { message: '…' }."
+        },
+        {
+          "pregunta": "El campo texto solo tiene minLength(m.texto, 10). ¿Es válido si está vacío?",
+          "opciones": [
+            "Sí: minLength no se queja de los campos vacíos; para eso está required",
+            "No: 0 caracteres es menos que 10",
+            "Depende del navegador",
+            "Solo si el campo no se ha tocado"
+          ],
+          "correcta": 0,
+          "explicacion": "minLength considera opcional un campo vacío. Si el campo es obligatorio, hay que añadir también required."
+        },
+        {
+          "pregunta": "¿Por qué la plantilla solo muestra los errores de un campo si touched() es true?",
+          "opciones": [
+            "Porque errors() da error si el campo no se ha tocado",
+            "Para no llenar de mensajes rojos un formulario que el usuario aún no ha empezado a rellenar",
+            "Porque los errores solo se calculan al tocar el campo",
+            "Es obligatorio en Signal Forms"
+          ],
+          "correcta": 1,
+          "explicacion": "Los errores existen desde el principio (los campos vacíos son inválidos), pero mostrarlos antes de que el usuario interactúe es una mala experiencia."
+        },
+        {
+          "pregunta": "¿Qué hace [formRoot] cuando se envía un formulario con errores?",
+          "opciones": [
+            "Envía los datos igualmente",
+            "Recarga la página",
+            "Marca todos los campos como tocados (aparecen todos los errores) y no ejecuta la acción de envío",
+            "Borra los campos con errores"
+          ],
+          "correcta": 2,
+          "explicacion": "Solo si el formulario es válido se ejecuta submission.action. Si no, se marcan todos los campos como tocados para que el usuario vea qué falta."
+        },
+        {
+          "pregunta": "En código con Reactive Forms ves <input formControlName=\"email\">. ¿Cuál es su equivalente en Signal Forms?",
+          "opciones": [
+            "<input [formField]=\"formulario.email\">",
+            "<input [(ngModel)]=\"email\">",
+            "<input #email>",
+            "<input [value]=\"email()\">"
+          ],
+          "correcta": 0,
+          "explicacion": "formControlName (dentro de un [formGroup]) conecta el elemento con un control de Reactive Forms; [formField] hace lo mismo con un campo de Signal Forms."
+        }
+      ]
+    }
+  ]
+}

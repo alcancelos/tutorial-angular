@@ -104,7 +104,7 @@
     },
     {
       "tipo": "texto",
-      "html": "<p>Al pulsar el botón, se llama a <code>agregar()</code> con el texto del campo y después se vacía el campo. Para formularios de verdad, con validaciones, usarás los formularios reactivos de la lección 8.</p>"
+      "html": "<p>Al pulsar el botón, se llama a <code>agregar()</code> con el texto del campo y después se vacía el campo. Para formularios de verdad, con validaciones, usarás los formularios de la lección 8.</p>"
     },
     {
       "tipo": "titulo",

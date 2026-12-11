@@ -66,10 +66,10 @@
   {
     "id": "08-formularios",
     "numero": 8,
-    "titulo": "Formularios reactivos",
-    "descripcion": "Construir y validar formularios desde el código.",
-    "duracion": 20,
-    "disponible": false
+    "titulo": "Formularios",
+    "descripcion": "Signal Forms: campos, validación y envío. Y su equivalente en Reactive Forms.",
+    "duracion": 30,
+    "disponible": true
   },
   {
     "id": "09-httpclient",
