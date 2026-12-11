@@ -28,8 +28,8 @@
     "numero": 3,
     "titulo": "Componentes",
     "descripcion": "La pieza básica de Angular: crearlos con el CLI y comunicarlos con inputs y outputs.",
-    "duracion": 20,
-    "disponible": false
+    "duracion": 25,
+    "disponible": true
   },
   {
     "id": "04-templates",

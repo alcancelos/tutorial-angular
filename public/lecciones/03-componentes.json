@@ -1,0 +1,337 @@
+{
+  "id": "03-componentes",
+  "numero": 3,
+  "titulo": "Componentes",
+  "duracion": 25,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Una aplicación Angular es, básicamente, un <strong>árbol de componentes</strong>. En la lección 1 creaste tu primer componente, <code>Saludo</code>, y lo usaste dentro de <code>App</code>. Ahora vas a ver de qué se compone exactamente un componente, cómo se organizan y, sobre todo, cómo se <strong>comunican</strong> entre ellos: el padre le pasa datos al hijo con <code>input()</code> y el hijo avisa al padre con <code>output()</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Qué es un componente"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Un componente es una pieza de interfaz con tres partes:</p><ul><li><strong>Lógica</strong>: una clase TypeScript con los datos y las funciones del componente.</li><li><strong>Plantilla</strong>: el HTML que se dibuja en pantalla, que puede mostrar esos datos y reaccionar a eventos.</li><li><strong>Estilos</strong>: el CSS (o SCSS) que solo afecta a ese componente.</li></ul><p>Lo que convierte una clase normal en un componente es el <strong>decorador</strong> <code>@Component</code>, que le añade la información que Angular necesita:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.ts",
+      "codigo": "import { Component } from '@angular/core';\n\n@Component({\n  imports: [],                    // otros componentes que usa su plantilla\n  selector: 'app-saludo',         // la etiqueta HTML con la que se usa\n  templateUrl: './saludo.html',   // su plantilla\n  styleUrl: './saludo.scss',      // sus estilos\n})\nexport class Saludo {}            // su lógica"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Propiedad", "Para qué sirve"],
+      "filas": [
+        ["<code>selector</code>", "El nombre de la etiqueta. Con <code>'app-saludo'</code>, el componente se usa escribiendo <code>&lt;app-saludo /&gt;</code> en otra plantilla."],
+        ["<code>imports</code>", "Los componentes (y otras piezas, como directivas y pipes) que aparecen en <em>su</em> plantilla. Si usas <code>&lt;app-otro /&gt;</code>, <code>Otro</code> tiene que estar aquí."],
+        ["<code>templateUrl</code> o <code>template</code>", "La plantilla, en un archivo aparte o escrita directamente entre comillas invertidas (<code>`…`</code>)."],
+        ["<code>styleUrl</code> o <code>styles</code>", "Los estilos, en un archivo aparte o escritos directamente en el componente."]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿Archivos separados o todo en uno?</strong> Para componentes muy pequeños es cómodo escribir la plantilla y los estilos dentro del <code>.ts</code> con <code>template</code> y <code>styles</code> (o generarlo así con <code>ng g c nombre --inline-template --inline-style</code>). Cuando la plantilla pasa de unas pocas líneas, mejor en su propio <code>.html</code>: el editor la resalta y autocompleta mejor.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El árbol de componentes"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cada componente puede contener otros, que a su vez contienen otros. Así se forma un árbol cuya raíz es <code>App</code>. Este mismo tutorial está construido así:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Árbol de componentes de este tutorial",
+      "codigo": "App                              ← raíz (app-root)\n├── Cabecera                     ← título, barra de progreso, tema\n├── BarraLateral                 ← lista de lecciones\n└── <router-outlet>              ← aquí se muestra la página actual\n    ├── Inicio                   ← portada (en /)\n    └── LeccionPagina            ← la lección que estás leyendo\n        └── BloqueRenderer  ×N   ← uno por cada bloque de la lección\n            ├── BloqueTexto\n            ├── BloqueCodigo     ← como este cuadro de código\n            ├── BloqueAviso\n            ├── …\n            └── BloqueQuiz\n                └── PreguntaQuiz  ×N"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La extensión <strong>Angular DevTools</strong> para Chrome y Firefox muestra el árbol de componentes de cualquier app Angular en desarrollo. Ábrela con F12 → pestaña <em>Angular</em>.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Si al abrirla dice <em>«Angular application not detected»</em>, recarga la página (F5) con las herramientas abiertas. La extensión solo detecta las páginas que se cargan <strong>después</strong> de instalarla. Ten en cuenta también que solo funciona con la app en modo desarrollo (<code>ng serve</code>).</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-03/16-devtools-arbol.png",
+      "alt": "A la izquierda, hola-angular con tres tarjetas de saludo; a la derecha, la pestaña Angular de las herramientas del navegador con el árbol app-root, tres app-saludo y router-outlet. El primer app-saludo está seleccionado y muestra el input nombre con valor Ana y el output respondido",
+      "pie": "Angular DevTools: el árbol de componentes de hola-angular. Al seleccionar un componente se ven sus inputs y outputs con sus valores actuales."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Crear componentes con el CLI"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ya conoces <code>ng g c nombre</code>. Algunos detalles más:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "# Nombres de varias palabras: en minúsculas y separadas por guiones\nng g c tarjeta-persona\n# → carpeta tarjeta-persona/, clase TarjetaPersona, selector app-tarjeta-persona\n\n# Dentro de una subcarpeta (se crea si no existe)\nng g c componentes/tarjeta-persona\n# → src/app/componentes/tarjeta-persona/tarjeta-persona.ts\n\n# Sin carpeta propia y sin archivo de pruebas\nng g c boton --flat --skip-tests\n# → src/app/boton.ts, boton.html, boton.scss\n\n# Probar sin crear nada\nng g c lo-que-sea --dry-run"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Cuando la app crece, agrupa los componentes en carpetas por función: por ejemplo <code>layout/</code> para la estructura de la página, <code>paginas/</code> para cada pantalla y <code>componentes/</code> para piezas reutilizables. Este tutorial usa <code>layout/</code>, <code>paginas/</code> y <code>bloques/</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Estilos encapsulados"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los estilos de un componente <strong>solo afectan a su propia plantilla</strong>. Si en <code>saludo.scss</code> escribes una regla para <code>p</code>, solo cambian los párrafos de <code>Saludo</code>, no los del resto de la app. Angular lo consigue añadiendo atributos únicos a los elementos (algo como <code>_ngcontent-abc-c12</code>) y a los selectores CSS.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "scss",
+      "archivo": "src/app/saludo/saludo.scss",
+      "codigo": ":host {\n  display: block;              // :host es la propia etiqueta <app-saludo>\n}\n\n.tarjeta {\n  margin: 0.5rem 0;\n  padding: 0.5rem 1rem;\n  border: 1px solid #ccc;\n  border-radius: 8px;\n}\n\np {\n  color: #c3002f;              // solo los <p> de Saludo serán rojos\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Esto evita uno de los grandes problemas del CSS: que una regla pensada para una parte de la página rompa otra. Los estilos que sí quieras aplicar a toda la app van en <code>src/styles.scss</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Pasar datos al hijo: input()"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora mismo <code>Saludo</code> siempre muestra lo mismo. Para que sea reutilizable, el padre tiene que poder decirle <em>a quién</em> saludar. Eso es un <strong>input</strong>: una propiedad del hijo cuyo valor pone el padre.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.ts",
+      "codigo": "import { Component, input } from '@angular/core';\n\n@Component({\n  imports: [],\n  selector: 'app-saludo',\n  templateUrl: './saludo.html',\n  styleUrl: './saludo.scss',\n})\nexport class Saludo {\n  nombre = input('mundo');   // 'mundo' es el valor por defecto\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/saludo/saludo.html",
+      "codigo": "<div class=\"tarjeta\">\n  <p>¡Hola, {{ nombre() }}!</p>\n</div>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Fíjate en los paréntesis: <code>{{ nombre() }}</code>, no <code>{{ nombre }}</code>. <code>input()</code> crea un <strong>signal</strong>, y para leer el valor de un signal se le llama como a una función. Los signals se explican a fondo en la lección 5.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El padre le da valor escribiéndolo como si fuera un atributo HTML. Así puedes reutilizar el mismo componente con datos distintos:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n\n<app-saludo nombre=\"Ana\" />\n<app-saludo nombre=\"Luis\" />\n<app-saludo />                 <!-- usa el valor por defecto: «mundo» -->\n\n<router-outlet />"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Escrito así, <code>nombre=\"Ana\"</code> pasa siempre el <strong>texto literal</strong> «Ana». Para pasar el valor de una propiedad del padre (una variable), se usan corchetes:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<app-saludo nombre=\"usuario\" />     <!-- muestra «¡Hola, usuario!» (el texto) -->\n<app-saludo [nombre]=\"usuario\" />   <!-- muestra el valor de la propiedad usuario del padre -->"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los corchetes son un <em>property binding</em>: lo que va entre comillas se evalúa como una expresión. Lo verás con detalle en la lección 4.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Inputs obligatorios y con tipo"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si un componente no tiene sentido sin un dato, márcalo como obligatorio con <code>input.required</code> e indica su tipo:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "nombre = input.required<string>();"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora, si alguien usa <code>&lt;app-saludo /&gt;</code> sin <code>nombre</code>, la app <strong>no compila</strong>. Y como los inputs tienen tipo, tampoco te deja pasar un dato del tipo equivocado. Estos son los errores reales que da Angular:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Terminal",
+      "codigo": "# <app-saludo />  (falta el input obligatorio)\n✘ [ERROR] NG8008: Required input 'nombre' from component Saludo must be specified.\n\n# <app-saludo [nombre]=\"42\" />  (un número donde se espera un texto)\n✘ [ERROR] TS2322: Type 'number' is not assignable to type 'string'."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Estos errores aparecen al compilar, no cuando el usuario ya está usando la app. Es una de las grandes ventajas de Angular con TypeScript: un componente deja claro qué necesita, y si lo usas mal te enteras antes de publicar.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Avisar al padre: output()"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los inputs llevan datos <strong>hacia abajo</strong>, del padre al hijo. Para el camino contrario (el hijo informa al padre de que «ha pasado algo») se usa un <strong>output</strong>: un evento propio del componente. Vamos a añadir a <code>Saludo</code> un botón «Responder» que avise al padre de quién ha respondido.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.ts",
+      "codigo": "import { Component, input, output } from '@angular/core';\n\n@Component({\n  imports: [],\n  selector: 'app-saludo',\n  templateUrl: './saludo.html',\n  styleUrl: './saludo.scss',\n})\nexport class Saludo {\n  nombre = input('mundo');\n  respondido = output<string>();   // evento que envía un texto\n\n  responder() {\n    this.respondido.emit(this.nombre());   // lanza el evento con el nombre\n  }\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/saludo/saludo.html",
+      "codigo": "<div class=\"tarjeta\">\n  <p>¡Hola, {{ nombre() }}!</p>\n  <button (click)=\"responder()\">Responder</button>\n</div>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El padre escucha el evento con paréntesis, igual que escucharía un <code>(click)</code>. El dato enviado con <code>emit()</code> llega en la variable especial <code>$event</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component, signal } from '@angular/core';\nimport { RouterOutlet } from '@angular/router';\nimport { Saludo } from './saludo/saludo';\n\n@Component({\n  imports: [RouterOutlet, Saludo],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {\n  ultimo = signal('nadie');   // quién respondió el último\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n\n<app-saludo nombre=\"Ana\" (respondido)=\"ultimo.set($event)\" />\n<app-saludo nombre=\"Luis\" (respondido)=\"ultimo.set($event)\" />\n<app-saludo (respondido)=\"ultimo.set($event)\" />\n\n<p>Último en responder: {{ ultimo() }}</p>\n\n<router-outlet />"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-03/15-saludos.png",
+      "alt": "Navegador con hola-angular: el título ¡Hola, mundo!, tres tarjetas con los saludos a Ana, Luis y mundo, cada una con su botón Responder, y debajo el texto Último en responder: Luis",
+      "pie": "Tres usos del mismo componente con datos distintos. Al pulsar «Responder» en la tarjeta de Luis, el padre se entera y lo muestra."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Fíjate también en el estilo: los párrafos de las tarjetas salen en rojo por la regla <code>p</code> de <code>saludo.scss</code>, pero «Último en responder» (que es un <code>&lt;p&gt;</code> de <code>App</code>) no. Es la encapsulación de estilos en acción.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Resumiendo la comunicación entre padre e hijo:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["", "Dirección", "En el hijo", "En la plantilla del padre"],
+      "filas": [
+        ["<strong>input</strong>", "Padre → hijo (datos)", "<code>nombre = input('mundo')</code>", "<code>nombre=\"Ana\"</code> o <code>[nombre]=\"variable\"</code>"],
+        ["<strong>output</strong>", "Hijo → padre (eventos)", "<code>respondido = output&lt;string&gt;()</code><br><code>this.respondido.emit(valor)</code>", "<code>(respondido)=\"hacerAlgo($event)\"</code>"]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿Y en las dos direcciones a la vez?</strong> Para casos como un interruptor o un campo de texto, donde el hijo cambia un valor que también controla el padre, Angular tiene <code>model()</code>, que combina input y output y se usa con la sintaxis <code>[(valor)]=\"variable\"</code>. Lo verás aplicado a formularios más adelante.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "¿Cuándo crear un componente nuevo?"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>No hay una regla exacta, pero estas señales indican que conviene separar una parte en su propio componente:</p><ul><li><strong>Se repite.</strong> Si el mismo bloque de HTML aparece varias veces (una tarjeta, un botón especial, una fila de tabla), hazlo componente y reutilízalo con inputs distintos.</li><li><strong>Tiene una responsabilidad propia.</strong> La cabecera, el menú o un formulario de búsqueda son piezas con sentido por sí mismas.</li><li><strong>La plantilla es demasiado larga.</strong> Si un <code>.html</code> pasa de unas 100 líneas, probablemente esconde varios componentes.</li></ul><p>Es útil distinguir dos tipos:</p><ul><li><strong>Componentes de presentación</strong>: solo reciben datos por inputs, los muestran y avisan con outputs. No saben de dónde vienen los datos. Ejemplos: <code>Saludo</code> o los bloques de este tutorial (<code>BloqueAviso</code> recibe un aviso y lo pinta).</li><li><strong>Componentes contenedores</strong>: obtienen los datos (de un servicio, de una API…) y se los pasan a los de presentación. Ejemplo: <code>LeccionPagina</code>, que carga el JSON de la lección y reparte cada bloque.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>Ciclo de vida.</strong> Angular crea y destruye componentes según se necesitan, por ejemplo al cambiar de página. Si necesitas ejecutar algo en esos momentos, existen los métodos <code>ngOnInit()</code> (el componente ya tiene sus inputs) y <code>ngOnDestroy()</code> (el componente va a desaparecer). Con los signals se necesitan mucho menos que antes; en este tutorial no hará falta usarlos.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa el componente <code>Contador</code>, que recibe un texto obligatorio y avisa al padre cuando se pulsa, y su uso desde el padre.</p>",
+      "codigo": "// contador.ts\nexport class Contador {\n  etiqueta = input.[[required]]<string>();\n  pulsado = [[output]]<void>();\n\n  pulsar() {\n    this.pulsado.[[emit]]();\n  }\n}\n\n<!-- contador.html -->\n<button (click)=\"pulsar()\">{{ [[etiqueta()]] }}</button>\n\n<!-- app.html -->\n<app-contador etiqueta=\"Sumar\" [[(pulsado)]]=\"sumar()\" />"
+    },
+    {
+      "tipo": "practica",
+      "id": "03-componentes",
+      "titulo": "Saludos reutilizables",
+      "html": "<p>Sigue en tu <code>hola-angular</code>, con <code>ng serve</code> en marcha.</p>",
+      "pasos": [
+        "Añade a <code>Saludo</code> el input <code>nombre</code> con valor por defecto <code>'mundo'</code> y muéstralo con <code>{{ nombre() }}</code>.",
+        "Usa <code>&lt;app-saludo /&gt;</code> tres veces en <code>app.html</code>: dos con nombres distintos y una sin nombre.",
+        "Añade en <code>saludo.scss</code> la clase <code>.tarjeta</code> y una regla <code>p { color: … }</code>. Comprueba que no afecta a los párrafos de <code>App</code>.",
+        "Cambia el input a <code>input.required&lt;string&gt;()</code> y lee el error <code>NG8008</code> del saludo sin nombre. Luego vuelve a dejar el valor por defecto.",
+        "Añade el output <code>respondido</code> y el botón «Responder», y muestra en <code>App</code> quién respondió el último.",
+        "Genera con el CLI un componente <code>componentes/contador</code> que reciba un texto, tenga un botón y avise al padre al pulsarlo. Haz que el padre cuente las pulsaciones.",
+        "Extra: instala Angular DevTools en tu navegador y busca tus componentes en el árbol."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué indica la propiedad selector de un componente?",
+          "opciones": [
+            "Qué elementos del DOM puede modificar el componente",
+            "El nombre de la etiqueta HTML con la que se usa el componente",
+            "La carpeta donde está el componente",
+            "Los estilos que se aplican al componente"
+          ],
+          "correcta": 1,
+          "explicacion": "Con selector: 'app-saludo', el componente se usa escribiendo <app-saludo /> en la plantilla de otro componente (que además debe importarlo)."
+        },
+        {
+          "pregunta": "En la plantilla del padre escribes <app-saludo nombre=\"usuario\" />. ¿Qué recibe el input nombre?",
+          "opciones": [
+            "El valor de la propiedad usuario del padre",
+            "El texto literal «usuario»",
+            "undefined",
+            "Da un error de compilación"
+          ],
+          "correcta": 1,
+          "explicacion": "Sin corchetes se pasa el texto tal cual. Para pasar el valor de una propiedad hay que escribir [nombre]=\"usuario\"."
+        },
+        {
+          "pregunta": "¿Cómo se lee en la plantilla el valor de un input declarado como nombre = input('mundo')?",
+          "opciones": ["{{ nombre }}", "{{ nombre() }}", "{{ this.nombre.value }}", "{{ input.nombre }}"],
+          "correcta": 1,
+          "explicacion": "input() crea un signal, y los signals se leen llamándolos como una función: nombre()."
+        },
+        {
+          "pregunta": "Un componente hijo quiere avisar al padre de que el usuario ha pulsado un botón. ¿Qué usa?",
+          "opciones": [
+            "Un input()",
+            "Un output() y su método emit()",
+            "Modifica directamente una propiedad del padre",
+            "Un estilo :host"
+          ],
+          "correcta": 1,
+          "explicacion": "Los datos bajan con inputs y los eventos suben con outputs. El hijo nunca modifica directamente al padre: le avisa y el padre decide qué hacer."
+        },
+        {
+          "pregunta": "Escribes p { color: red; } en saludo.scss. ¿Qué párrafos se ponen rojos?",
+          "opciones": [
+            "Todos los de la aplicación",
+            "Solo los de la plantilla de Saludo",
+            "Solo los del componente padre",
+            "Ninguno: hay que ponerlo en styles.scss"
+          ],
+          "correcta": 1,
+          "explicacion": "Los estilos de un componente están encapsulados: solo afectan a su propia plantilla. Para estilos globales se usa src/styles.scss."
+        }
+      ]
+    }
+  ]
+}
