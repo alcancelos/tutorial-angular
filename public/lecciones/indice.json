@@ -44,8 +44,8 @@
     "numero": 5,
     "titulo": "Signals y estado",
     "descripcion": "signal, computed y effect: la reactividad moderna de Angular.",
-    "duracion": 20,
-    "disponible": false
+    "duracion": 25,
+    "disponible": true
   },
   {
     "id": "06-servicios",

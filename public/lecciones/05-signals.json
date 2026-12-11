@@ -1,0 +1,274 @@
+{
+  "id": "05-signals",
+  "numero": 5,
+  "titulo": "Signals y estado",
+  "duracion": 25,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Llevas varias lecciones usando <code>signal()</code>, <code>set()</code>, <code>update()</code> y leyendo valores con paréntesis. Ahora toca entender qué son los <strong>signals</strong>, por qué Angular los usa y cómo sacarles partido con <code>computed()</code> y <code>effect()</code>. Al final, tu lista de saludos tendrá un buscador y recordará los nombres aunque recargues la página.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El problema: ¿cuándo actualizar la pantalla?"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El <strong>estado</strong> de una aplicación son los datos que pueden cambiar mientras se usa: la lista de nombres, quién respondió el último, lo que hay escrito en un buscador… Cada vez que cambia el estado, la pantalla tiene que reflejarlo. La pregunta es: ¿cómo sabe Angular <em>qué</em> ha cambiado y <em>qué</em> partes de la página tiene que actualizar?</p><p>Durante años, Angular usó una librería llamada <code>zone.js</code> que «vigilaba» todo lo que pasaba en la página (clics, temporizadores, peticiones…) y, después de cada cosa, revisaba la aplicación entera por si algo había cambiado. Funcionaba, pero era como revisar todas las habitaciones de una casa cada vez que suena un ruido.</p><p>Los <strong>signals</strong> resuelven esto de otra forma: el dato <em>avisa</em> cuando cambia, y Angular sabe exactamente qué partes de la pantalla dependen de él. Por eso las aplicaciones nuevas de Angular ya son <em>zoneless</em>: no necesitan <code>zone.js</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "signal(): un valor que avisa"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Un signal es una «caja» que guarda un valor y avisa a quien lo esté leyendo cuando ese valor cambia. Tiene tres operaciones:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "import { signal } from '@angular/core';\n\nconst contador = signal(0);           // crear, con valor inicial\n\nconsole.log(contador());              // leer: se llama como una función → 0\n\ncontador.set(5);                      // dar un valor nuevo\ncontador.update((n) => n + 1);        // calcular el nuevo valor a partir del anterior → 6"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cuando lees un signal dentro de una plantilla (<code>{{ contador() }}</code>), Angular apunta que esa parte de la página <strong>depende</strong> de él. Cuando el signal cambia, Angular actualiza solo esa parte.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>TypeScript deduce el tipo del valor inicial: <code>signal(0)</code> es un signal de números. Si el valor inicial no basta para deducirlo (una lista vacía, algo que puede ser <code>null</code>…), indícalo entre <code>&lt; &gt;</code>: <code>signal&lt;string[]&gt;([])</code> o <code>signal&lt;Usuario | null&gt;(null)</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "La trampa de push: crea un valor nuevo"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Un signal solo avisa cuando recibe un valor <strong>distinto</strong> mediante <code>set()</code> o <code>update()</code>. Con listas y objetos, «distinto» significa <em>otra</em> lista u <em>otro</em> objeto, no la misma lista modificada. Mira estas dos formas de añadir un nombre:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "// ✘ MAL: modifica la lista que ya hay dentro del signal. El signal no se entera.\nthis.nombres().push('Eva');\n\n// ✔ BIEN: crea una lista nueva con los nombres anteriores más el nuevo\nthis.nombres.update((lista) => [...lista, 'Eva']);"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Lo engañoso es que, con <code>push</code>, a veces <em>parece</em> que funciona. Lo hemos comprobado con una prueba automática: un componente con la lista <code>['Ana', 'Luis']</code>, un contador calculado a partir de ella y un efecto que se ejecuta cuando la lista cambia. Este es el resultado:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Acción", "Nombres en pantalla", "Contador", "¿Se ejecuta el efecto?"],
+      "filas": [
+        ["Al empezar", "2", "2", "Sí (al crearse)"],
+        ["<code>nombres().push('Eva')</code>", "3", "<strong>2</strong> ✘", "<strong>No</strong> ✘"],
+        ["<code>nombres.update(l =&gt; [...l, 'Leo'])</code>", "4", "4 ✔", "Sí ✔"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Tras el <code>push</code>, la lista se ve bien porque el clic hace que Angular revise ese componente, pero el contador sigue diciendo 2 y el efecto no se ejecuta: si ese efecto guardaba los datos, <strong>no se habrían guardado</strong>. Es un error silencioso, de los difíciles de encontrar.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Regla práctica:</strong> nunca modifiques directamente lo que hay dentro de un signal. Crea siempre un valor nuevo:</p><ul><li>Añadir: <code>update(l =&gt; [...l, nuevo])</code></li><li>Quitar: <code>update(l =&gt; l.filter(x =&gt; x !== quitado))</code></li><li>Cambiar un elemento: <code>update(l =&gt; l.map(x =&gt; x.id === id ? { ...x, hecho: true } : x))</code></li><li>Cambiar una propiedad de un objeto: <code>update(o =&gt; ({ ...o, nombre: 'Ana' }))</code></li></ul>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "computed(): valores derivados"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Muchos datos no son estado «nuevo», sino que se <strong>calculan</strong> a partir de otros: el número de personas sale de la lista; la lista filtrada sale de la lista y del texto del buscador. Para eso existe <code>computed()</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "import { computed, signal } from '@angular/core';\n\nnombres = signal(['Ana', 'Luis', 'Eva']);\nfiltro = signal('');\n\ntotal = computed(() => this.nombres().length);\n\nfiltrados = computed(() => {\n  const texto = this.filtro().toLowerCase();\n  return this.nombres().filter((n) => n.toLowerCase().includes(texto));\n});"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Un <code>computed</code>:</p><ul><li><strong>Se actualiza solo</strong>: detecta qué signals lee (<code>nombres</code> y <code>filtro</code>) y se recalcula cuando cualquiera de ellos cambia.</li><li><strong>Es eficiente</strong>: guarda el resultado y no vuelve a calcular mientras sus dependencias no cambien, por muchas veces que lo leas.</li><li><strong>Es de solo lectura</strong>: no tiene <code>set()</code>. Si quieres cambiar el total, cambia la lista.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Antes de crear un signal nuevo, pregúntate: «¿esto se puede calcular a partir de lo que ya tengo?». Si la respuesta es sí, usa <code>computed</code>. Guardar el mismo dato dos veces (la lista y, aparte, su longitud) obliga a mantenerlos sincronizados a mano, y tarde o temprano se desincronizan.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "effect(): reaccionar a los cambios"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>A veces, cuando un signal cambia, hay que hacer algo <strong>fuera</strong> de Angular: guardar en localStorage, escribir en la consola, avisar a una librería externa… Eso es un <em>efecto secundario</em>, y para eso está <code>effect()</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "import { effect } from '@angular/core';\n\nconstructor() {\n  effect(() => {\n    // Se ejecuta al crear el componente y cada vez que nombres() cambie\n    localStorage.setItem('hola-angular:nombres', JSON.stringify(this.nombres()));\n  });\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Igual que <code>computed</code>, un <code>effect</code> detecta solo qué signals lee y se vuelve a ejecutar cuando cambian. Se crea en el <code>constructor</code> (o al declarar una propiedad) y se detiene automáticamente cuando el componente se destruye.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>No uses <code>effect</code> para calcular otros signals.</strong> Si te encuentras escribiendo <code>effect(() =&gt; this.total.set(this.nombres().length))</code>, lo que quieres es un <code>computed</code>. Los efectos son para comunicarse con el exterior, no para mantener datos derivados.</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["", "Para qué", "¿Devuelve un valor?", "Ejemplo"],
+      "filas": [
+        ["<code>signal()</code>", "Estado que cambia", "Sí, y se puede modificar", "La lista de nombres, el texto del buscador"],
+        ["<code>computed()</code>", "Datos calculados a partir de otros signals", "Sí, de solo lectura", "El total, la lista filtrada"],
+        ["<code>effect()</code>", "Hacer algo fuera de Angular cuando cambian", "No", "Guardar en localStorage"]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Todo junto: buscador y persistencia"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Vamos a mejorar tu <code>hola-angular</code> con dos cosas: un <strong>buscador</strong> que filtra la lista mientras escribes (<code>computed</code>) y que los nombres <strong>se conserven al recargar</strong> la página (<code>effect</code> + localStorage).</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component, computed, effect, signal } from '@angular/core';\nimport { DatePipe, UpperCasePipe } from '@angular/common';\nimport { RouterOutlet } from '@angular/router';\nimport { Saludo } from './saludo/saludo';\n\nconst CLAVE = 'hola-angular:nombres';\n\n@Component({\n  imports: [RouterOutlet, Saludo, DatePipe, UpperCasePipe],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {\n  hoy = new Date();\n\n  // Estado\n  nombres = signal<string[]>(leerNombres());\n  ultimo = signal('nadie');\n  filtro = signal('');\n\n  // Derivados\n  total = computed(() => this.nombres().length);\n  filtrados = computed(() => {\n    const texto = this.filtro().toLowerCase();\n    return this.nombres().filter((n) => n.toLowerCase().includes(texto));\n  });\n\n  constructor() {\n    // Efecto: cada vez que cambia la lista, se guarda\n    effect(() => localStorage.setItem(CLAVE, JSON.stringify(this.nombres())));\n  }\n\n  agregar(nombre: string) {\n    const limpio = nombre.trim();\n    if (limpio && !this.nombres().includes(limpio)) {\n      this.nombres.update((lista) => [...lista, limpio]);\n    }\n  }\n\n  quitar(nombre: string) {\n    this.nombres.update((lista) => lista.filter((n) => n !== nombre));\n  }\n}\n\n/** Lee la lista guardada o, si no hay ninguna, devuelve la lista inicial. */\nfunction leerNombres(): string[] {\n  const guardado = localStorage.getItem(CLAVE);\n  return guardado ? JSON.parse(guardado) : ['Ana', 'Luis', 'Eva'];\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n<p>Hoy es {{ hoy | date: 'fullDate' }}</p>\n\n<input #campo placeholder=\"Escribe un nombre\" (keyup.enter)=\"agregar(campo.value); campo.value = ''\" />\n<button (click)=\"agregar(campo.value); campo.value = ''\">Añadir</button>\n\n<p>\n  <input placeholder=\"🔍 Buscar…\" [value]=\"filtro()\" (input)=\"filtro.set($any($event.target).value)\" />\n  Mostrando {{ filtrados().length }} de {{ total() }}\n</p>\n\n@for (nombre of filtrados(); track nombre) {\n  <div class=\"fila\">\n    <app-saludo [nombre]=\"nombre\" (respondido)=\"ultimo.set($event)\" />\n    <button (click)=\"quitar(nombre)\" [attr.aria-label]=\"'Quitar a ' + nombre\">✕</button>\n  </div>\n} @empty {\n  @if (total() === 0) {\n    <p>No hay nadie a quien saludar. ¡Añade un nombre!</p>\n  } @else {\n    <p>Nadie coincide con «{{ filtro() }}».</p>\n  }\n}\n\n<p [class.destacado]=\"ultimo() !== 'nadie'\">Último en responder: {{ ultimo() | uppercase }}</p>\n\n<router-outlet />"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Observa cómo encaja todo:</p><ol><li>Escribes en el buscador → <code>filtro.set(…)</code> cambia el signal <code>filtro</code>.</li><li><code>filtrados</code> depende de <code>filtro</code>, así que se recalcula.</li><li>El <code>@for</code> lee <code>filtrados()</code>, así que Angular actualiza la lista en pantalla. Lo mismo pasa con «Mostrando N de M».</li><li>Al añadir o quitar a alguien cambia <code>nombres</code>: se recalculan <code>total</code> y <code>filtrados</code>, y además se ejecuta el <code>effect</code>, que guarda la lista en localStorage.</li></ol>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-05/19-buscador.png",
+      "alt": "hola-angular con la letra a escrita en el buscador y el texto Mostrando 2 de 3: solo aparecen los saludos a Ana y a Eva; Luis queda oculto",
+      "pie": "El buscador filtra la lista mientras escribes: filtro es un signal y filtrados, un computed. «Luis» no contiene la letra «a» y desaparece."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para ver lo que se ha guardado, abre las herramientas del navegador (F12) → pestaña <em>Aplicación</em> (<em>Application</em>) → <em>Almacenamiento local</em> → la dirección de tu app (por ejemplo, <code>http://localhost:4200</code>). Añade o quita un nombre y verás cómo cambia el valor al instante. Recarga la página: la lista sigue igual.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-05/20-localstorage.png",
+      "alt": "A la izquierda, hola-angular con un cuarto nombre añadido y el buscador mostrando 3 de 4; a la derecha, la pestaña Aplicación de las herramientas del navegador, en Almacenamiento local de http://localhost:55694, con la clave hola-angular:nombres y el valor [\"Ana\",\"Luis\",\"Eva\",\"Alejandro\"] marcado en rojo",
+      "pie": "El effect guarda la lista en localStorage cada vez que cambia: el nombre añadido sigue ahí después de recargar. Fíjate en que el almacenamiento es de http://localhost:55694, con su puerto."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>localStorage solo guarda <strong>texto</strong>, por eso la lista se convierte con <code>JSON.stringify</code> al guardar y con <code>JSON.parse</code> al leer. Los datos se quedan en <em>ese</em> navegador y <em>ese</em> ordenador: si abres la app en otro navegador, la lista empezará de cero. Ojo: la dirección incluye el <strong>puerto</strong>, así que si <code>ng serve</code> arranca en otro puerto (por ejemplo, porque el 4200 estaba ocupado), para el navegador es otra web y tampoco verás los datos guardados. Este mismo tutorial guarda así tu progreso y el tema claro u oscuro.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Los signals que ya conocías"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora que sabes qué es un signal, mira atrás: <code>input()</code> de la lección 3 crea un signal de solo lectura. Por eso se lee con <code>nombre()</code>, y por eso Angular DevTools lo mostraba como <code>Readonly Signal(\"Ana\")</code>. Puedes usar inputs dentro de <code>computed</code> como cualquier otro signal:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.ts (idea)",
+      "codigo": "nombre = input('mundo');\ninicial = computed(() => this.nombre().charAt(0).toUpperCase());"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>Para seguir aprendiendo.</strong> Angular tiene más piezas construidas sobre signals: <code>linkedSignal()</code> (un signal modificable que se reinicia cuando cambia otro), <code>resource()</code> y <code>httpResource()</code> (datos que se cargan de forma asíncrona, los verás en la lección 9) y <code>toSignal()</code>, que convierte un Observable de RxJS en un signal. En este tutorial se usan algunos de ellos; la lección 11 los señala en el código.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa el componente de un carrito: el estado es la lista de productos; el total y el número de artículos se calculan; y el carrito se guarda en localStorage cada vez que cambia.</p>",
+      "codigo": "productos = [[signal]]<Producto[]>([]);\n\ntotal = [[computed]](() =>\n  this.productos().reduce((suma, p) => suma + p.precio, 0)\n);\narticulos = computed(() => this.[[productos()]].length);\n\nconstructor() {\n  [[effect]](() => localStorage.setItem('carrito', JSON.stringify(this.productos())));\n}\n\nanadir(p: Producto) {\n  this.productos.[[update]]((lista) => [...lista, p]);\n}\n\nvaciar() {\n  this.productos.[[set]]([]);\n}"
+    },
+    {
+      "tipo": "practica",
+      "id": "05-signals",
+      "titulo": "Buscador y persistencia",
+      "html": "<p>Sigue con tu <code>hola-angular</code>.</p>",
+      "pasos": [
+        "Añade el signal <code>filtro</code> y el campo de búsqueda que lo actualiza con <code>(input)</code>.",
+        "Crea los <code>computed</code> <code>total</code> y <code>filtrados</code>, y haz que el <code>@for</code> recorra <code>filtrados()</code>.",
+        "Muestra «Mostrando N de M» y comprueba que cambia mientras escribes en el buscador.",
+        "Distingue en el <code>@empty</code> entre «no hay nadie» y «nadie coincide con la búsqueda».",
+        "Añade el <code>effect</code> que guarda la lista en localStorage y la función <code>leerNombres()</code>.",
+        "Añade un nombre, recarga la página y comprueba que sigue ahí.",
+        "Mira el valor guardado en F12 → Aplicación → Almacenamiento local.",
+        "Experimento: cambia <code>agregar</code> para que use <code>this.nombres().push(limpio)</code>. Añade un nombre: ¿se actualiza «Mostrando N de M»? ¿Se conserva al recargar? Después déjalo como estaba."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Cómo se lee el valor de un signal llamado contador?",
+          "opciones": ["contador.value", "contador()", "contador.get()", "this.contador"],
+          "correcta": 1,
+          "explicacion": "Un signal se lee llamándolo como una función. Así, además, Angular registra quién depende de él."
+        },
+        {
+          "pregunta": "nombres es un signal con una lista. ¿Qué forma de añadir un elemento notifica correctamente el cambio?",
+          "opciones": [
+            "this.nombres().push('Eva')",
+            "this.nombres.update((l) => [...l, 'Eva'])",
+            "this.nombres()[3] = 'Eva'",
+            "Las tres son equivalentes"
+          ],
+          "correcta": 1,
+          "explicacion": "push y la asignación por índice modifican la misma lista sin avisar al signal. update con una lista nueva sí avisa, y entonces se recalculan los computed y se ejecutan los effect."
+        },
+        {
+          "pregunta": "Quieres mostrar cuántas tareas están completadas a partir del signal tareas. ¿Qué usas?",
+          "opciones": [
+            "Otro signal que actualizas cada vez que cambia una tarea",
+            "Un computed(() => this.tareas().filter(t => t.hecha).length)",
+            "Un effect que hace set de un signal completadas",
+            "Una variable normal calculada en el constructor"
+          ],
+          "correcta": 1,
+          "explicacion": "Es un dato derivado: computed lo recalcula solo cuando cambian las tareas y no hay que sincronizar nada a mano."
+        },
+        {
+          "pregunta": "¿Para qué es adecuado effect()?",
+          "opciones": [
+            "Para calcular valores a partir de otros signals",
+            "Para hacer algo fuera de Angular cuando cambian unos signals, como guardar en localStorage",
+            "Para crear signals de solo lectura",
+            "Para sustituir a los computed cuando son complicados"
+          ],
+          "correcta": 1,
+          "explicacion": "Los efectos son para efectos secundarios: guardar, registrar, sincronizar con una librería externa. Para datos derivados se usa computed."
+        },
+        {
+          "pregunta": "¿Qué significa que una aplicación Angular sea «zoneless»?",
+          "opciones": [
+            "Que no tiene rutas",
+            "Que funciona sin conexión",
+            "Que no usa zone.js: Angular sabe qué actualizar porque los signals avisan de sus cambios",
+            "Que no se puede desplegar en la nube"
+          ],
+          "correcta": 2,
+          "explicacion": "Antes, zone.js vigilaba todo lo que pasaba y Angular revisaba la app entera. Con signals, el propio dato avisa y Angular actualiza solo lo que depende de él."
+        }
+      ]
+    }
+  ]
+}
