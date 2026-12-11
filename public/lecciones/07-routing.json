@@ -1,0 +1,430 @@
+{
+  "id": "07-routing",
+  "numero": 7,
+  "titulo": "Routing",
+  "duracion": 30,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Tu <code>hola-angular</code> ya hace bastantes cosas, pero todo ocurre en una sola pantalla. Las aplicaciones reales tienen varias <em>páginas</em>: un listado, el detalle de un elemento, una página «Acerca de»… En esta lección vas a usar el <strong>router</strong> de Angular para que cada una tenga su propia dirección (URL), con enlaces, parámetros y una página de error 404.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Páginas sin recargar: qué hace el router"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En una web tradicional, cada página es un archivo HTML distinto: al pulsar un enlace, el navegador pide al servidor la página nueva y la carga desde cero. Una aplicación Angular es una <strong>SPA</strong> (<em>Single Page Application</em>): el navegador carga <code>index.html</code> <strong>una sola vez</strong> y, a partir de ahí, es Angular quien cambia lo que se ve.</p><p>El <strong>router</strong> es la pieza que conecta ambas cosas:</p><ul><li>Mira la URL del navegador (por ejemplo, <code>/acerca</code>) y decide qué componente mostrar.</li><li>Cuando pulsas un enlace, cambia la URL y el componente <strong>sin recargar la página</strong>.</li><li>Mantiene funcionando los botones atrás y adelante del navegador, y las URLs se pueden guardar en favoritos o compartir.</li></ul>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Lo mejor es que ya lo tienes todo preparado: cuando creaste el proyecto con <code>ng new</code>, el CLI configuró el router. Son tres piezas que ya conoces de la lección 2:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Pieza", "Dónde", "Qué hace"],
+      "filas": [
+        ["<code>routes</code>", "<code>app.routes.ts</code>", "La lista de rutas: qué componente corresponde a cada URL. Ahora está vacía."],
+        ["<code>provideRouter(routes)</code>", "<code>app.config.ts</code>", "Activa el router en la aplicación con esas rutas."],
+        ["<code>&lt;router-outlet /&gt;</code>", "<code>app.html</code>", "El hueco donde el router pinta el componente de la ruta actual. Es la etiqueta que dejaste al limpiar la plantilla en la lección 1."]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Separar el shell de las páginas"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora mismo <code>App</code> contiene la lista entera. Con el router, <code>App</code> pasa a ser el <strong>shell</strong>: el marco común a todas las páginas (título, menú de navegación) y el <code>&lt;router-outlet /&gt;</code>. Cada página será un componente propio. Créalos en una carpeta <code>paginas</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng g c paginas/lista\nng g c paginas/acerca\nng g c paginas/persona\nng g c paginas/no-encontrada"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Mueve a <code>Lista</code> todo lo que tenía <code>App</code>: el código de la clase, la plantilla (menos el <code>&lt;h1&gt;</code> y el <code>&lt;router-outlet /&gt;</code>) y los estilos de <code>.fila</code> y <code>.destacado</code>. Fíjate en que las rutas de los imports cambian, porque <code>Lista</code> está dos carpetas más abajo:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/paginas/lista/lista.ts",
+      "codigo": "import { Component, computed, inject, signal } from '@angular/core';\nimport { DatePipe, UpperCasePipe } from '@angular/common';\nimport { Saludo } from '../../saludo/saludo';\nimport { Nombres } from '../../servicios/nombres';\n\n@Component({\n  imports: [Saludo, DatePipe, UpperCasePipe],\n  selector: 'app-lista',\n  styleUrl: './lista.scss',\n  templateUrl: './lista.html',\n})\nexport class Lista {\n  nombres = inject(Nombres);\n\n  hoy = new Date();\n  ultimo = signal('nadie');\n  filtro = signal('');\n\n  filtrados = computed(() => {\n    const texto = this.filtro().toLowerCase();\n    return this.nombres.todos().filter((n) => n.toLowerCase().includes(texto));\n  });\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/lista/lista.html",
+      "codigo": "<p>Hoy es {{ hoy | date: 'fullDate' }}</p>\n\n<input #campo placeholder=\"Escribe un nombre\" (keyup.enter)=\"nombres.agregar(campo.value); campo.value = ''\" />\n<button (click)=\"nombres.agregar(campo.value); campo.value = ''\">Añadir</button>\n\n<p>\n  <input placeholder=\"🔍 Buscar…\" [value]=\"filtro()\" (input)=\"filtro.set($any($event.target).value)\" />\n  Mostrando {{ filtrados().length }} de {{ nombres.total() }}\n</p>\n\n@for (nombre of filtrados(); track nombre) {\n  <div class=\"fila\">\n    <app-saludo [nombre]=\"nombre\" (respondido)=\"ultimo.set($event)\" />\n    <button (click)=\"nombres.quitar(nombre)\" [attr.aria-label]=\"'Quitar a ' + nombre\">✕</button>\n  </div>\n} @empty {\n  @if (nombres.total() === 0) {\n    <p>No hay nadie a quien saludar. ¡Añade un nombre!</p>\n  } @else {\n    <p>Nadie coincide con «{{ filtro() }}».</p>\n  }\n}\n\n<p [class.destacado]=\"ultimo() !== 'nadie'\">Último en responder: {{ ultimo() | uppercase }}</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "scss",
+      "archivo": "src/app/paginas/lista/lista.scss",
+      "codigo": ".fila {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n\n  app-saludo {\n    flex: 1;            // la tarjeta ocupa todo el ancho que queda\n  }\n}\n\n.destacado {\n  font-weight: bold;\n  color: green;\n}"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>No te olvides de los estilos.</strong> Recuerda de la lección 3 que los estilos de un componente <strong>solo se aplican a su propia plantilla</strong>. Si dejas <code>.fila</code> en <code>app.scss</code>, ya no afecta a la lista, porque ahora la pinta <code>Lista</code>, no <code>App</code>: el botón ✕ deja de estar al lado de cada tarjeta y pasa a salir debajo. No hay ningún error en la consola; simplemente el estilo no llega.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Las otras dos páginas sencillas, de momento, solo tienen texto:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/acerca/acerca.html",
+      "codigo": "<h2>Acerca de</h2>\n<p>App de práctica del tutorial de Angular, hecha con Angular 22.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/no-encontrada/no-encontrada.html",
+      "codigo": "<h2>Página no encontrada</h2>\n<p>Aquí no hay nada. <a routerLink=\"/\">Volver a la lista</a></p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Y <code>App</code> queda reducido al marco común. Su clase ya no tiene ninguna lógica:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component } from '@angular/core';\nimport { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';\n\n@Component({\n  imports: [RouterOutlet, RouterLink, RouterLinkActive],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n\n<nav>\n  <a routerLink=\"/\" routerLinkActive=\"activo\" [routerLinkActiveOptions]=\"{ exact: true }\">Saludos</a>\n  <a routerLink=\"/acerca\" routerLinkActive=\"activo\">Acerca de</a>\n</nav>\n\n<router-outlet />"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "scss",
+      "archivo": "src/app/app.scss",
+      "codigo": "nav {\n  display: flex;\n  gap: 1rem;\n  padding-bottom: 0.5rem;\n  border-bottom: 1px solid #ccc;\n}\n\n.activo {\n  font-weight: bold;\n  text-decoration: none;\n}"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Definir las rutas"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora le dices al router qué componente va con cada URL. Cada ruta es un objeto con un <code>path</code> (la parte de la URL después del dominio, <strong>sin la barra inicial</strong>) y el <code>component</code> que se muestra:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.routes.ts",
+      "codigo": "import { Routes } from '@angular/router';\nimport { Lista } from './paginas/lista/lista';\nimport { Persona } from './paginas/persona/persona';\nimport { NoEncontrada } from './paginas/no-encontrada/no-encontrada';\n\nexport const routes: Routes = [\n  { path: '', component: Lista, title: 'Saludos' },\n  { path: 'persona/:nombre', component: Persona, title: 'Persona' },\n  {\n    path: 'acerca',\n    loadComponent: () => import('./paginas/acerca/acerca').then((m) => m.Acerca),\n    title: 'Acerca de',\n  },\n  { path: 'inicio', redirectTo: '' },\n  { path: '**', component: NoEncontrada, title: 'Página no encontrada' },\n];"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Ruta", "URL", "Qué hace"],
+      "filas": [
+        ["<code>''</code>", "<code>/</code>", "La página principal: la lista de saludos."],
+        ["<code>'persona/:nombre'</code>", "<code>/persona/Luis</code>, <code>/persona/Eva</code>…", "Ruta con <strong>parámetro</strong>: <code>:nombre</code> es un hueco que acepta cualquier valor. Lo verás enseguida."],
+        ["<code>'acerca'</code>", "<code>/acerca</code>", "Una página con <strong>carga diferida</strong> (<code>loadComponent</code>), explicada más abajo."],
+        ["<code>'inicio'</code>", "<code>/inicio</code>", "<strong>Redirección</strong>: quien entre en <code>/inicio</code> acaba en <code>/</code>."],
+        ["<code>'**'</code>", "Cualquier otra", "El <strong>comodín</strong>: captura cualquier URL que no coincida con las anteriores. Es la página 404."]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>El orden importa.</strong> El router recorre la lista de arriba abajo y se queda con la <em>primera</em> ruta que coincide. Por eso el comodín <code>'**'</code> va siempre el último: si lo pusieras el primero, capturaría todas las URLs y nunca verías otra página.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La propiedad <code>title</code> cambia el título de la pestaña del navegador al entrar en cada ruta. Por dentro, el router usa el servicio <code>Title</code> que viste en la lección 6, pero así no tienes que llamarlo tú.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Enlaces: routerLink"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En el shell has usado <code>routerLink</code> en lugar de <code>href</code>. Es la clave para navegar dentro de una SPA:</p><ul><li><code>&lt;a href=\"/acerca\"&gt;</code> hace que el navegador <strong>recargue toda la aplicación</strong>: vuelve a descargar <code>index.html</code>, arranca Angular desde cero y se pierde todo el estado que no esté guardado.</li><li><code>&lt;a routerLink=\"/acerca\"&gt;</code> le pide al router que cambie de página <strong>sin recargar</strong>: es instantáneo y la aplicación sigue viva.</li></ul><p>Angular sigue generando un <code>href</code> real en el enlace, así que funcionan el clic derecho, «abrir en otra pestaña» y la barra de estado del navegador.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>routerLinkActive=\"activo\"</code> añade la clase <code>activo</code> al enlace cuando su ruta es la actual; así el menú marca dónde estás. En el enlace a <code>/</code> hace falta <code>[routerLinkActiveOptions]=\"{ exact: true }\"</code>: sin él, como todas las URLs empiezan por <code>/</code>, «Saludos» aparecería siempre activo.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-07/22-navegacion.png",
+      "alt": "hola-angular con el título, un menú con los enlaces Saludos (en negrita, activo) y Acerca de, y debajo la lista de saludos",
+      "pie": "El shell (título y menú) es común; debajo, el router-outlet muestra la página de la ruta actual."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>No olvides importar <code>RouterLink</code></strong> en cada componente que lo use. Si usas <code>[routerLink]</code> con corchetes o <code>[routerLinkActiveOptions]</code> sin importarlo, Angular da error al compilar:</p><pre><code>NG8002: Can't bind to 'routerLink' since it isn't a known property of 'a'.</code></pre><p>Pero si escribes <code>routerLink=\"/\"</code> <strong>sin corchetes</strong> y te olvidas del import, <strong>no hay ningún error</strong>: Angular lo trata como un atributo HTML cualquiera y el enlace simplemente no hace nada. Si un enlace no responde, revisa los imports del componente. Por eso <code>NoEncontrada</code> también necesita <code>imports: [RouterLink]</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Rutas con parámetros"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La ruta <code>'persona/:nombre'</code> sirve para cualquier persona: los dos puntos indican que <code>nombre</code> es un <strong>parámetro</strong>. Con <code>/persona/Luis</code>, el parámetro vale <code>'Luis'</code>.</p><p>La forma más sencilla de leerlo es que el router lo entregue como un <strong>input</strong> del componente, igual que los inputs de la lección 3. Para eso, activa <code>withComponentInputBinding()</code> en la configuración:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.config.ts",
+      "codigo": "import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';\nimport { registerLocaleData } from '@angular/common';\nimport localeEs from '@angular/common/locales/es';\nimport { provideRouter, withComponentInputBinding } from '@angular/router';\nimport { routes } from './app.routes';\n\nregisterLocaleData(localeEs);\n\nexport const appConfig: ApplicationConfig = {\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideRouter(routes, withComponentInputBinding()),\n    { provide: LOCALE_ID, useValue: 'es' },\n  ],\n};"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora, en <code>Persona</code>, basta con declarar un input <strong>con el mismo nombre que el parámetro</strong>. La página usa el servicio <code>Nombres</code> de la lección 6 para saber si esa persona existe y en qué posición está:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/paginas/persona/persona.ts",
+      "codigo": "import { Component, computed, inject, input } from '@angular/core';\nimport { Router, RouterLink } from '@angular/router';\nimport { Nombres } from '../../servicios/nombres';\n\n@Component({\n  imports: [RouterLink],\n  selector: 'app-persona',\n  styleUrl: './persona.scss',\n  templateUrl: './persona.html',\n})\nexport class Persona {\n  private readonly router = inject(Router);\n  nombres = inject(Nombres);\n\n  nombre = input.required<string>();   // ← el :nombre de la URL\n  posicion = computed(() => this.nombres.posicion(this.nombre()));\n\n  quitar() {\n    this.nombres.quitar(this.nombre());\n    this.router.navigate(['/']);\n  }\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/persona/persona.html",
+      "codigo": "@if (posicion() > 0) {\n  <h2>{{ nombre() }}</h2>\n  <p>Es la persona {{ posicion() }} de {{ nombres.total() }} de tu lista.</p>\n  <button (click)=\"quitar()\">Quitar de la lista</button>\n} @else {\n  <p>«{{ nombre() }}» no está en tu lista.</p>\n}\n\n<p><a routerLink=\"/\">← Volver a la lista</a></p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Como <code>nombre</code> es un signal, si navegas de <code>/persona/Ana</code> a <code>/persona/Luis</code>, Angular reutiliza el mismo componente y solo cambia el valor del input; <code>posicion</code> se recalcula sola. Y si alguien escribe a mano <code>/persona/Zoe</code>, la página muestra que no está en la lista.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Si se te olvida <code>withComponentInputBinding()</code>, el router no rellena el input y, al ser obligatorio, la página falla al abrirse:</p><pre><code>NG0950: Input \"nombre\" is required but no value is available yet.</code></pre><p>Si el input no fuera obligatorio, no habría error, pero el nombre saldría vacío. En código más antiguo verás el parámetro leído con el servicio <code>ActivatedRoute</code> (<code>inject(ActivatedRoute).snapshot.paramMap.get('nombre')</code>); funciona, pero los inputs son más sencillos.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Falta enlazar cada tarjeta con su página. Cuando la URL depende de un dato, <code>routerLink</code> se usa con corchetes y recibe un <strong>array de segmentos</strong>: Angular los une con <code>/</code> y codifica los caracteres especiales (espacios, tildes…) por ti:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/saludo/saludo.html",
+      "codigo": "<div class=\"tarjeta\">\n  <p>¡Hola, <a [routerLink]=\"['/persona', nombre()]\">{{ nombre() }}</a>!</p>\n  <small>Persona {{ posicion() }} de {{ nombres.total() }}</small>\n  <button (click)=\"responder()\">Responder</button>\n</div>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Y en <code>saludo.ts</code>, añade el import: <code>import { RouterLink } from '@angular/router';</code> y <code>imports: [RouterLink]</code>.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-07/23-persona.png",
+      "alt": "Página de detalle de una persona en hola-angular, con la URL /persona/Luis en la barra de direcciones, el texto Es la persona 2 de 4 de tu lista y el botón Quitar de la lista",
+      "pie": "La URL /persona/Luis muestra la página Persona con el parámetro nombre = 'Luis'."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Navegar desde el código"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>A veces hay que cambiar de página como resultado de una acción, no de un enlace: después de guardar un formulario, de borrar un elemento, de iniciar sesión… Para eso se inyecta el servicio <code>Router</code> y se llama a <code>navigate()</code>, que recibe el mismo array de segmentos que <code>[routerLink]</code>. Es lo que hace <code>quitar()</code> en <code>Persona</code>: tras quitar a la persona de la lista, ya no tiene sentido seguir en su página y vuelve a <code>/</code>.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "this.router.navigate(['/']);                  // a la lista\nthis.router.navigate(['/persona', 'Eva']);    // a /persona/Eva\nthis.router.navigateByUrl('/acerca');          // con la URL completa"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Cada página se crea y se destruye"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Haz esta prueba: pulsa «Responder» en una tarjeta, ve a «Acerca de» y vuelve a «Saludos». El «Último en responder» ha vuelto a <code>NADIE</code>, y el buscador está vacío. En cambio, la lista de nombres sigue intacta.</p><p>El motivo: al salir de una ruta, el router <strong>destruye</strong> su componente, y al volver crea uno nuevo. Los signals <code>ultimo</code> y <code>filtro</code> viven en <code>Lista</code>, así que se pierden con ella. La lista de nombres vive en el servicio <code>Nombres</code>, que es único para toda la app y no se destruye al cambiar de página.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Esta es otra razón para usar servicios: <strong>el estado que tiene que sobrevivir a un cambio de página va en un servicio</strong>, y el que solo importa mientras ves la página puede quedarse en el componente. Si quisieras que el buscador conservara su texto, bastaría con mover el signal <code>filtro</code> a <code>Nombres</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Carga diferida: loadComponent"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La ruta <code>acerca</code> no usa <code>component</code> sino <code>loadComponent</code>, con un <code>import()</code> dinámico. Eso le dice al build que separe <code>Acerca</code> en su propio archivo JavaScript (un <em>chunk</em>), que el navegador <strong>solo descarga cuando alguien visita <code>/acerca</code></strong>. Compruébalo con <code>ng build</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Salida de ng build (fragmento)",
+      "codigo": "Initial chunk files | Names         |  Raw size | Estimated transfer size\nchunk-AEPMP37N.js   | -             | 138.93 kB |                41.64 kB\nmain-VCEIG36M.js    | main          | 116.97 kB |                30.60 kB\n\nLazy chunk files    | Names         |  Raw size | Estimated transfer size\nchunk-EGAO2PPG.js  | acerca        | 383 bytes |               383 bytes"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-07/24-build-lazy.png",
+      "alt": "Terminal con la salida de ng build en hola-angular: los Initial chunk files y, aparte, un Lazy chunk file llamado acerca",
+      "pie": "Acerca aparece en «Lazy chunk files»: no forma parte de la descarga inicial."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Aquí <code>Acerca</code> ocupa muy poco, pero en una app grande la diferencia es enorme: si tiene un panel de administración que solo usan unos pocos, cargarlo de forma diferida hace que la primera carga sea más rápida para todos. Una buena regla: la página principal con <code>component</code>, y las secundarias con <code>loadComponent</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Los tests también necesitan el router"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si ejecutas <code>ng test</code> ahora, fallan los tests de <code>App</code> y <code>Saludo</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Salida de ng test",
+      "codigo": "NG0201: No provider found for `ActivatedRoute`."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Es el error <code>NG0201</code> de la lección 6: <code>RouterLink</code> inyecta servicios del router, y en los tests no existe <code>app.config.ts</code>, así que nadie los proporciona. La solución es añadir <code>provideRouter([])</code> (un router sin rutas) a los <code>providers</code> del test:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.spec.ts (y lo mismo en app.spec.ts)",
+      "codigo": "import { provideRouter } from '@angular/router';\n\n// …\nawait TestBed.configureTestingModule({\n  imports: [Saludo],\n  providers: [provideRouter([])],\n}).compileComponents();"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Más allá de lo básico"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El router tiene muchas más posibilidades. No las necesitas para esta app, pero conviene saber que existen:</p><ul><li><strong>Rutas hijas</strong> (<code>children</code>): páginas dentro de páginas, con su propio <code>&lt;router-outlet /&gt;</code>. Por ejemplo, <code>/ajustes/perfil</code> y <code>/ajustes/seguridad</code> dentro de un marco común de ajustes.</li><li><strong>Guards</strong> (<code>canActivate</code>): funciones que deciden si se puede entrar en una ruta; por ejemplo, para que solo los usuarios conectados vean una página.</li><li><strong>Query params</strong>: datos opcionales en la URL, como <code>/?buscar=ana</code>. Con <code>withComponentInputBinding()</code> también llegan como inputs.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>Un detalle para cuando publiques.</strong> Si recargas el navegador en <code>/acerca</code>, el navegador le pide al servidor un archivo <code>/acerca</code> que no existe. <code>ng serve</code> lo resuelve devolviendo siempre <code>index.html</code>, pero no todos los servidores lo hacen; GitHub Pages, por ejemplo, no. En la lección 10 verás cómo solucionarlo al publicar.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Las rutas de este tutorial"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial está organizado igual que tu <code>hola-angular</code>: un shell (cabecera, barra lateral y <code>&lt;router-outlet /&gt;</code>) y tres rutas:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "app.routes.ts de este tutorial",
+      "codigo": "export const routes: Routes = [\n  { path: '', component: Inicio, title: 'Tutorial de Angular' },\n  {\n    path: 'leccion/:id',\n    // Carga diferida: el código de la página de lección se descarga solo cuando se visita\n    loadComponent: () => import('./paginas/leccion/leccion-pagina').then((m) => m.LeccionPagina),\n  },\n  { path: '**', component: NoEncontrada, title: 'Página no encontrada · Tutorial de Angular' },\n];"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Todas las lecciones comparten una única ruta con parámetro: <code>leccion/:id</code>. La página <code>LeccionPagina</code> recibe el <code>id</code> como input (con <code>withComponentInputBinding()</code>, igual que tu <code>Persona</code>) y carga el archivo JSON correspondiente. Por eso añadir una lección nueva no requiere tocar las rutas: basta con crear su JSON. Y los enlaces de la barra lateral usan <code>routerLinkActive</code> para resaltar la lección que estás leyendo.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa la configuración de rutas de una tienda: portada, detalle de producto con parámetro y página 404. Después, el enlace a un producto desde una plantilla.</p>",
+      "codigo": "export const routes: Routes = [\n  { path: [['']], component: Portada },\n  { path: 'producto/[[:id]]', component: DetalleProducto },\n  { path: '[[**]]', component: NoEncontrada },\n];\n\n// detalle-producto.ts (con withComponentInputBinding)\nid = [[input]].required<string>();\n\n<!-- portada.html -->\n<a [[[routerLink]]]=\"['/producto', p.id]\">{{ p.nombre }}</a>"
+    },
+    {
+      "tipo": "practica",
+      "id": "07-routing",
+      "titulo": "Varias páginas en hola-angular",
+      "html": "<p>Convierte tu <code>hola-angular</code> en una app con varias páginas.</p>",
+      "pasos": [
+        "Genera los componentes <code>paginas/lista</code>, <code>paginas/acerca</code>, <code>paginas/persona</code> y <code>paginas/no-encontrada</code>.",
+        "Mueve el contenido de <code>App</code> a <code>Lista</code> y deja en <code>App</code> solo el título, el <code>&lt;nav&gt;</code> y el <code>&lt;router-outlet /&gt;</code>.",
+        "Define las rutas en <code>app.routes.ts</code>, con <code>Acerca</code> cargada con <code>loadComponent</code>.",
+        "Comprueba que el menú funciona, que el enlace activo se marca en negrita y que cambia el título de la pestaña.",
+        "Activa <code>withComponentInputBinding()</code>, crea la página <code>Persona</code> y enlaza el nombre de cada tarjeta con <code>[routerLink]</code>.",
+        "Abre <code>/persona/Zoe</code>, <code>/inicio</code> y <code>/no-existe</code> escribiendo la URL a mano. ¿Qué ves en cada caso?",
+        "Pulsa «Responder», ve a «Acerca de» y vuelve. Explica por qué se pierde el último en responder y no la lista.",
+        "Ejecuta <code>ng build</code> y busca el chunk de <code>acerca</code> en «Lazy chunk files».",
+        "Ejecuta <code>ng test</code> y arregla los tests añadiendo <code>provideRouter([])</code>.",
+        "Extra: cambia un <code>routerLink</code> del menú por <code>href</code> y observa en la pestaña Red (Network) de las DevTools cómo se recarga toda la app."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué hace el elemento <router-outlet />?",
+          "opciones": [
+            "Define las rutas de la aplicación",
+            "Marca el lugar donde el router muestra el componente de la ruta actual",
+            "Crea un enlace a otra página",
+            "Recarga la página cuando cambia la URL"
+          ],
+          "correcta": 1,
+          "explicacion": "Las rutas se definen en app.routes.ts; el router-outlet es el hueco donde se pinta el componente que corresponde a la URL."
+        },
+        {
+          "pregunta": "¿Por qué se usa routerLink en lugar de href para navegar dentro de la app?",
+          "opciones": [
+            "Porque href no funciona en Angular",
+            "Porque routerLink cambia de página sin recargar la aplicación, y href la recarga entera",
+            "Porque routerLink carga la página desde el servidor más rápido",
+            "Son equivalentes; es solo una cuestión de estilo"
+          ],
+          "correcta": 1,
+          "explicacion": "Con href el navegador vuelve a descargar index.html y arranca Angular desde cero, perdiendo el estado. routerLink navega dentro de la SPA."
+        },
+        {
+          "pregunta": "Tienes la ruta { path: '**', component: NoEncontrada } en la primera posición de la lista. ¿Qué pasa?",
+          "opciones": [
+            "Nada: el router elige siempre la ruta más específica",
+            "Todas las URLs muestran NoEncontrada, porque el router usa la primera ruta que coincide",
+            "Angular da un error al compilar",
+            "Solo afecta a la ruta ''"
+          ],
+          "correcta": 1,
+          "explicacion": "El router recorre las rutas en orden y se queda con la primera que coincide. El comodín coincide con todo, así que debe ir el último."
+        },
+        {
+          "pregunta": "Con la ruta 'persona/:nombre' y withComponentInputBinding(), ¿cómo recibe el componente el nombre de la URL?",
+          "opciones": [
+            "Con un input llamado igual que el parámetro: nombre = input.required<string>()",
+            "Leyendo window.location a mano",
+            "Con un output llamado nombre",
+            "No se puede: los parámetros solo sirven para las redirecciones"
+          ],
+          "correcta": 0,
+          "explicacion": "withComponentInputBinding() hace que los parámetros de la ruta lleguen como inputs del componente, emparejados por nombre."
+        },
+        {
+          "pregunta": "Vas de la lista a «Acerca de» y vuelves. ¿Por qué se pierde el «último en responder» pero no la lista de nombres?",
+          "opciones": [
+            "Porque los signals se borran al cambiar de URL",
+            "Porque el router destruye el componente Lista al salir; ultimo vivía en él, mientras que la lista vive en un servicio único",
+            "Porque localStorage solo guarda la lista",
+            "Es un error del router"
+          ],
+          "correcta": 1,
+          "explicacion": "Cada ruta crea su componente al entrar y lo destruye al salir. El estado que debe sobrevivir a un cambio de página va en un servicio."
+        },
+        {
+          "pregunta": "¿Qué ventaja tiene declarar una ruta con loadComponent en lugar de component?",
+          "opciones": [
+            "El componente se carga más rápido al visitarlo",
+            "El código de esa página va en un archivo aparte que solo se descarga cuando se visita, y la carga inicial es más ligera",
+            "Permite usar parámetros en la ruta",
+            "Evita tener que importar RouterLink"
+          ],
+          "correcta": 1,
+          "explicacion": "Es la carga diferida (lazy loading): ng build lo separa en un «lazy chunk» que no forma parte de la descarga inicial."
+        }
+      ]
+    }
+  ]
+}

@@ -60,8 +60,8 @@
     "numero": 7,
     "titulo": "Routing",
     "descripcion": "Navegar entre páginas, parámetros de ruta y carga diferida.",
-    "duracion": 20,
-    "disponible": false
+    "duracion": 30,
+    "disponible": true
   },
   {
     "id": "08-formularios",
