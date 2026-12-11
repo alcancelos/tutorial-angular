@@ -76,8 +76,8 @@
     "numero": 9,
     "titulo": "HttpClient",
     "descripcion": "Pedir datos a un servidor (o a un JSON) con HttpClient y httpResource.",
-    "duracion": 15,
-    "disponible": false
+    "duracion": 30,
+    "disponible": true
   },
   {
     "id": "10-build-y-deploy",

@@ -1,5 +1,4 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -17,6 +16,6 @@ export const appConfig: ApplicationConfig = {
       // Al cambiar de página, volver arriba (y respetar anclas #seccion)
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
-    provideHttpClient(withFetch()),
+    // HttpClient no necesita configuración: en Angular 22 está disponible por defecto y usa fetch
   ],
 };

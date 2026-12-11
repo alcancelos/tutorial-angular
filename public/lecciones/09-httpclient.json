@@ -1,0 +1,354 @@
+{
+  "id": "09-httpclient",
+  "numero": 9,
+  "titulo": "HttpClient",
+  "duracion": 30,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Hasta ahora, todos los datos de <code>hola-angular</code> salen de la propia app: la lista inicial está escrita en el código y lo demás se guarda en localStorage. Pero casi todas las aplicaciones reales trabajan con datos que están en un <strong>servidor</strong>: productos, usuarios, mensajes… En esta lección vas a pedir datos a una API pública y a enviarle el formulario de contacto, con las herramientas HTTP de Angular.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Frontend, API y base de datos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Recuerda de la lección 1 que Angular es un framework de <em>frontend</em>: se ejecuta en el navegador del usuario. Por seguridad, el navegador <strong>nunca</strong> se conecta directamente a una base de datos. El reparto habitual es este:</p><ol><li>La app Angular hace una <strong>petición HTTP</strong> a una dirección del servidor, por ejemplo <code>GET https://api.ejemplo.com/users</code>.</li><li>El servidor (el <em>backend</em>, hecho con Node, Java, PHP, Python…) comprueba los permisos, consulta su base de datos y responde.</li><li>La respuesta llega en formato <strong>JSON</strong>, y Angular la convierte en objetos de TypeScript.</li></ol><p>A ese conjunto de direcciones que ofrece el servidor se le llama <strong>API</strong>. Por eso este tutorial no necesita instalar ninguna base de datos: solo necesita una API a la que pedir los datos.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cada petición usa un <strong>método</strong> que indica qué quieres hacer, y cada respuesta trae un <strong>código de estado</strong> que indica cómo ha ido:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Método", "Para qué"],
+      "filas": [
+        ["<code>GET</code>", "Leer datos"],
+        ["<code>POST</code>", "Crear algo nuevo"],
+        ["<code>PUT</code> / <code>PATCH</code>", "Modificar"],
+        ["<code>DELETE</code>", "Borrar"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los códigos de estado más habituales son <code>200</code> (todo bien), <code>201</code> (creado), <code>404</code> (no existe) y <code>500</code> (error en el servidor). Los que empiezan por 4 indican un error en la petición, y los que empiezan por 5, un error del servidor.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para practicar vas a usar <a href=\"https://jsonplaceholder.typicode.com\" target=\"_blank\" rel=\"noopener\">JSONPlaceholder</a>, una API pública y gratuita pensada para hacer pruebas. Abre en el navegador <a href=\"https://jsonplaceholder.typicode.com/users\" target=\"_blank\" rel=\"noopener\">jsonplaceholder.typicode.com/users</a> y verás la respuesta tal cual: un array JSON con diez personas inventadas.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Sin configuración"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Las herramientas HTTP de Angular están en el paquete <code>@angular/common/http</code>, que ya viene instalado. Y en las versiones recientes de Angular, como la 22 que estás usando, <strong>no hay que configurar nada</strong>: el servicio <code>HttpClient</code> está disponible para toda la app, como un servicio <code>@Service()</code> más, y por debajo usa <code>fetch</code>, la API estándar del navegador.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>En código de versiones anteriores verás <code>provideHttpClient()</code> en <code>app.config.ts</code>, a menudo como <code>provideHttpClient(withFetch())</code>. Antes era obligatorio; hoy solo hace falta para configuraciones especiales, como añadir <em>interceptores</em> (funciones que modifican todas las peticiones, por ejemplo para añadir un token de sesión).</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Leer datos: httpResource"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La forma más sencilla de <strong>leer</strong> datos de una API es <code>httpResource()</code>: le das la URL y te devuelve un objeto con <strong>signals</strong> que se rellenan cuando llega la respuesta. Vas a crear una página <code>/ejemplos</code> que muestre las personas de JSONPlaceholder y permita añadirlas a tu lista.</p><p>Primero, describe con una interfaz la forma de los datos que llegan. No hace falta incluir todos los campos de la respuesta, solo los que vas a usar:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/modelos/usuario.ts",
+      "codigo": "/** Una persona de la API de pruebas JSONPlaceholder (solo los campos que usamos). */\nexport interface Usuario {\n  id: number;\n  name: string;\n  email: string;\n  address: { city: string };\n}\n\nexport interface Publicacion {\n  id: number;\n  title: string;\n}"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>La interfaz es una <strong>promesa que le haces a TypeScript</strong>, no una comprobación: Angular no verifica que la respuesta tenga esa forma. Si la API devuelve <code>nombre</code> en vez de <code>name</code>, TypeScript no se enterará y verás <code>undefined</code> en pantalla. Mira siempre la respuesta real antes de escribir la interfaz.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng g c paginas/ejemplos"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/paginas/ejemplos/ejemplos.ts",
+      "codigo": "import { Component, inject, signal } from '@angular/core';\nimport { httpResource } from '@angular/common/http';\nimport { Nombres } from '../../servicios/nombres';\nimport { Publicacion, Usuario } from '../../modelos/usuario';\n\nconst API = 'https://jsonplaceholder.typicode.com';\n\n@Component({\n  imports: [],\n  selector: 'app-ejemplos',\n  styleUrl: './ejemplos.scss',\n  templateUrl: './ejemplos.html',\n})\nexport class Ejemplos {\n  nombres = inject(Nombres);\n\n  usuarios = httpResource<Usuario[]>(() => `${API}/users`, { defaultValue: [] });\n\n  seleccionado = signal<Usuario | undefined>(undefined);\n  publicaciones = httpResource<Publicacion[]>(() => {\n    const usuario = this.seleccionado();\n    return usuario ? `${API}/posts?userId=${usuario.id}` : undefined;\n  });\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Con <code>httpResource&lt;Usuario[]&gt;(() =&gt; url)</code>, Angular hace la petición <code>GET</code> al crear el componente. <code>defaultValue: []</code> es el valor mientras no llega la respuesta. El resultado, <code>usuarios</code>, tiene estos signals:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Signal", "Qué contiene"],
+      "filas": [
+        ["<code>value()</code>", "Los datos recibidos (o el <code>defaultValue</code> mientras tanto)."],
+        ["<code>isLoading()</code>", "<code>true</code> mientras la petición está en marcha."],
+        ["<code>error()</code>", "El error si la petición ha fallado; <code>undefined</code> si no."],
+        ["<code>hasValue()</code>", "<code>true</code> si hay datos que mostrar."],
+        ["<code>status()</code>", "El estado en una palabra: <code>'loading'</code>, <code>'resolved'</code>, <code>'error'</code>…"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Además tiene un método, <code>reload()</code>, para repetir la petición. Con esto, la plantilla puede mostrar las tres situaciones posibles: cargando, error y datos:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/ejemplos/ejemplos.html",
+      "codigo": "<h2>Personas de ejemplo</h2>\n<p>Datos de <a href=\"https://jsonplaceholder.typicode.com\">JSONPlaceholder</a>, una API pública de pruebas.</p>\n\n@if (usuarios.isLoading()) {\n  <p>Cargando…</p>\n} @else if (usuarios.error()) {\n  <p class=\"error\">No se han podido cargar las personas.</p>\n  <button (click)=\"usuarios.reload()\">Reintentar</button>\n} @else {\n  <ul>\n    @for (u of usuarios.value(); track u.id) {\n      <li>\n        <button class=\"enlace\" (click)=\"seleccionado.set(u)\">{{ u.name }}</button>\n        · {{ u.address.city }}\n        @if (nombres.posicion(u.name) > 0) {\n          <span class=\"ok\">✔ En tu lista</span>\n        } @else {\n          <button (click)=\"nombres.agregar(u.name)\">Añadir a mi lista</button>\n        }\n      </li>\n    }\n  </ul>\n}\n\n@if (seleccionado(); as u) {\n  <h3>Publicaciones de {{ u.name }}</h3>\n  @if (publicaciones.isLoading()) {\n    <p>Cargando…</p>\n  } @else if (publicaciones.hasValue()) {\n    <ol>\n      @for (p of publicaciones.value(); track p.id) {\n        <li>{{ p.title }}</li>\n      }\n    </ol>\n  }\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "scss",
+      "archivo": "src/app/paginas/ejemplos/ejemplos.scss",
+      "codigo": "li {\n  margin: 0.25rem 0;\n}\n\n// Un botón con aspecto de enlace\n.enlace {\n  border: none;\n  background: none;\n  padding: 0;\n  color: #551a8b;\n  text-decoration: underline;\n  cursor: pointer;\n  font: inherit;\n}\n\n.ok {\n  color: green;\n}\n\n.error {\n  color: #c3002f;\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Añade la ruta, con carga diferida como viste en la lección 7, y el enlace en el menú:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.routes.ts (fragmento)",
+      "codigo": "{\n  path: 'ejemplos',\n  loadComponent: () => import('./paginas/ejemplos/ejemplos').then((m) => m.Ejemplos),\n  title: 'Personas de ejemplo',\n},"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html (fragmento)",
+      "codigo": "<a routerLink=\"/ejemplos\" routerLinkActive=\"activo\">Ejemplos</a>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-09/27-ejemplos.png",
+      "alt": "Página Ejemplos de hola-angular con la lista de personas de JSONPlaceholder; algunas marcadas como En tu lista y otras con el botón Añadir a mi lista; debajo, las publicaciones de la persona seleccionada",
+      "pie": "Los datos llegan de la API; el servicio Nombres de la lección 6 sabe quién está ya en tu lista."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Comprueba <code>error()</code> antes de usar <code>value()</code>.</strong> Si la petición falla, leer <code>value()</code> <strong>lanza una excepción</strong> (<em>«Resource is currently in an error state»</em>), aunque hayas puesto <code>defaultValue</code>. Por eso la plantilla mira primero <code>isLoading()</code> y <code>error()</code>, y solo en el último <code>@else</code> lee <code>value()</code>. Para la segunda lista se usa <code>hasValue()</code>, que hace lo mismo en una sola comprobación.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "URLs que dependen de signals"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Fíjate en <code>publicaciones</code>: su URL depende del signal <code>seleccionado</code>. Igual que un <code>computed</code>, <code>httpResource</code> vigila los signals que lee dentro de su función. Cada vez que pulsas el nombre de otra persona, la URL cambia y <strong>Angular repite la petición automáticamente</strong>, sin que tengas que llamar a nada. Si la petición anterior no había terminado, la cancela.</p><p>Si la función devuelve <code>undefined</code>, no se hace ninguna petición. Así, al entrar en la página no se piden publicaciones hasta que eliges a alguien.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Mirar las peticiones: la pestaña Red"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Abre las DevTools del navegador (<kbd>F12</kbd>), ve a la pestaña <strong>Red</strong> (<em>Network</em>), filtra por <strong>Fetch/XHR</strong> y recarga <code>/ejemplos</code>. Verás la petición a <code>users</code>. Si haces clic en ella puedes ver el método, el código de estado y, en la pestaña <em>Respuesta</em>, el JSON que ha llegado. Pulsa el nombre de una persona y verás aparecer la petición de sus publicaciones. Es la herramienta principal para depurar cualquier problema con una API.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-09/28-devtools-red.png",
+      "alt": "Pestaña Red de las DevTools de Chrome filtrada por Fetch/XHR, con las peticiones a users y a posts?userId=1 de JSONPlaceholder y la respuesta JSON de las publicaciones",
+      "pie": "En la pestaña Red se ve cada petición que hace la app, con su estado y su respuesta."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>CORS.</strong> Por seguridad, el navegador solo deja que una web lea respuestas de <em>otro</em> dominio si ese servidor lo autoriza con unas cabeceras especiales (CORS). JSONPlaceholder lo autoriza, por eso funciona desde <code>localhost</code>. Si algún día ves en la consola un error que menciona <em>CORS policy</em>, el problema no está en tu código Angular, sino en la configuración del servidor.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Enviar datos: HttpClient"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>httpResource</code> sirve para <strong>leer</strong> datos que dependen del estado de la app. Para <strong>enviar</strong> (crear, modificar, borrar), que es algo que ocurre en un momento concreto, como al pulsar un botón, se usa directamente el servicio <code>HttpClient</code>. Vas a hacer que el formulario de contacto de la lección 8 envíe el mensaje a JSONPlaceholder.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/paginas/contacto/contacto.ts (cambios)",
+      "codigo": "import { Component, inject, signal } from '@angular/core';\nimport { HttpClient } from '@angular/common/http';\nimport { firstValueFrom } from 'rxjs';\n// …los demás imports, la interfaz Mensaje y VACIO, igual que antes\n\nexport class Contacto {\n  private readonly http = inject(HttpClient);\n\n  mensaje = signal<Mensaje>({ ...VACIO });\n  enviado = signal<{ nombre: string; numero: number } | null>(null);\n  errorEnvio = signal(false);\n\n  formulario = form(\n    this.mensaje,\n    (m) => {\n      // …las mismas reglas de validación\n    },\n    {\n      submission: {\n        action: async () => {\n          this.errorEnvio.set(false);\n          try {\n            const respuesta = await firstValueFrom(\n              this.http.post<{ id: number }>('https://jsonplaceholder.typicode.com/posts', this.mensaje()),\n            );\n            this.enviado.set({ nombre: this.mensaje().nombre, numero: respuesta.id });\n            this.formulario().reset({ ...VACIO });\n          } catch {\n            this.errorEnvio.set(true);\n          }\n          return undefined;\n        },\n      },\n    },\n  );\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/paginas/contacto/contacto.html (cambios)",
+      "codigo": "  <button type=\"submit\" [disabled]=\"formulario().submitting()\">\n    {{ formulario().submitting() ? 'Enviando…' : 'Enviar' }}\n  </button>\n</form>\n\n@if (enviado(); as e) {\n  <p class=\"ok\">¡Gracias, {{ e.nombre }}! Tu mensaje es el número {{ e.numero }}.</p>\n}\n@if (errorEnvio()) {\n  <p class=\"error\">No se ha podido enviar el mensaje. Inténtalo de nuevo.</p>\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Paso a paso:</p><ul><li><code>this.http.post&lt;{ id: number }&gt;(url, datos)</code> prepara una petición <code>POST</code> con los datos del formulario. <code>HttpClient</code> los convierte a JSON automáticamente. El tipo entre <code>&lt;&gt;</code> describe la respuesta: JSONPlaceholder devuelve lo que le envías más un <code>id</code> nuevo (siempre <code>101</code>, porque es de pruebas y no guarda nada de verdad).</li><li><code>firstValueFrom(…)</code> convierte la petición en una <em>promesa</em> para poder esperarla con <code>await</code>. Lo explica el siguiente apartado.</li><li>Si la petición falla (sin conexión, error del servidor…), salta al <code>catch</code> y se muestra el aviso de error. Esta vez el formulario <strong>no</strong> se vacía, para que el usuario no pierda lo que había escrito.</li><li>Mientras se espera la respuesta, <code>formulario().submitting()</code> vale <code>true</code>: el botón se desactiva y dice «Enviando…», así el usuario no lo pulsa dos veces.</li></ul>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Observables, en dos minutos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los métodos de <code>HttpClient</code> (<code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code>…) no devuelven los datos, sino un <strong>Observable</strong>, un tipo de la librería <strong>RxJS</strong> que representa valores que llegarán en el futuro. Un detalle importante: un Observable es <em>perezoso</em>, y <strong>la petición no se hace hasta que alguien se suscribe</strong>. <code>firstValueFrom()</code> se suscribe, espera el primer valor y lo devuelve como promesa.</p><p>En muchos proyectos verás la forma clásica, con <code>subscribe()</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "this.http.post<{ id: number }>(url, datos).subscribe({\n  next: (respuesta) => console.log('Creado con id', respuesta.id),\n  error: (error) => console.error('Ha fallado', error),\n});"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Un error típico es escribir <code>this.http.post(url, datos);</code> sin <code>subscribe()</code> ni <code>firstValueFrom()</code>. No da ningún error, pero <strong>la petición nunca se envía</strong>: el Observable se crea y nadie lo escucha. Si en la pestaña Red no aparece tu petición, revisa esto primero.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>RxJS es muy potente (combinar, filtrar o reintentar flujos de datos), pero también es la parte más difícil de Angular para quien empieza. Gracias a los signals y a <code>httpResource</code>, hoy puedes hacer la mayoría de las cosas sin profundizar en él. Si necesitas convertir un Observable en signal, existe <code>toSignal()</code>, que se mencionó en la lección 5.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "¿httpResource o HttpClient?"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["", "httpResource", "HttpClient"],
+      "filas": [
+        ["Para qué", "Leer datos que se muestran en pantalla", "Enviar datos (POST, PUT, DELETE) o peticiones puntuales"],
+        ["Cuándo se hace la petición", "Sola: al crearse y cada vez que cambian los signals de la URL", "Cuando tú la lanzas (con <code>firstValueFrom</code> o <code>subscribe</code>)"],
+        ["Qué devuelve", "Signals: <code>value()</code>, <code>isLoading()</code>, <code>error()</code>…", "Un Observable"],
+        ["Estados de carga y error", "Incluidos", "Los gestionas tú"]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><code>httpResource</code> es un caso particular de <code>resource()</code>, que hace lo mismo con cualquier función asíncrona (no solo HTTP). Ambos son estables desde Angular 22.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Así carga este tutorial sus lecciones"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial no tiene un servidor con una API: las lecciones son archivos JSON en la carpeta <code>public/lecciones/</code>, que se publican junto con la app. Pero se piden exactamente igual, con <code>httpResource</code> y una URL <strong>relativa</strong>, que el navegador completa con la dirección de la propia web:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "leccion-pagina.ts de este tutorial (fragmento)",
+      "codigo": "readonly id = input.required<string>();   // el :id de la ruta leccion/:id\n\nprotected readonly leccion = httpResource<Leccion>(() => `lecciones/${this.id()}.json`);"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Junta casi todo lo que has visto hasta ahora: el <code>id</code> llega de la ruta como input (lección 7), y como la URL depende de ese signal, al pasar a la lección siguiente se pide el JSON nuevo automáticamente. La plantilla comprueba primero <code>error()</code>: si alguien escribe a mano una lección que no existe, el JSON no se encuentra (error 404) y se muestra «Lección no encontrada». Solo después lee <code>value()</code>. Y el índice de lecciones de la barra lateral lo carga el servicio <code>LeccionesService</code> (lección 6) con otro <code>httpResource</code>, para compartirlo entre todos los componentes que lo usan.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p><strong>Truco para practicar sin internet:</strong> guarda un archivo JSON en la carpeta <code>public/</code> de tu proyecto (por ejemplo, <code>public/personas.json</code>) y pídelo con <code>httpResource(() =&gt; 'personas.json')</code>. Es una forma muy cómoda de simular una API mientras el backend real no existe.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa un componente que muestra los comentarios de una publicación cuyo id está en un signal.</p>",
+      "codigo": "postId = signal(1);\n\ncomentarios = [[httpResource]]<Comentario[]>(\n  () => `https://jsonplaceholder.typicode.com/comments?postId=${this.[[postId()]]}`,\n);\n\n<!-- comentarios.html -->\n@if (comentarios.[[isLoading]]()) {\n  <p>Cargando…</p>\n} @else if (comentarios.[[error]]()) {\n  <p>Algo ha fallado.</p>\n} @else if (comentarios.hasValue()) {\n  @for (c of comentarios.[[value]](); track c.id) {\n    <p>{{ c.body }}</p>\n  }\n}"
+    },
+    {
+      "tipo": "practica",
+      "id": "09-httpclient",
+      "titulo": "Datos de una API en hola-angular",
+      "html": "<p>Conecta tu <code>hola-angular</code> con la API de JSONPlaceholder.</p>",
+      "pasos": [
+        "Abre <code>https://jsonplaceholder.typicode.com/users</code> en el navegador y mira la forma de los datos.",
+        "Crea <code>modelos/usuario.ts</code> y la página <code>paginas/ejemplos</code> con su ruta y su enlace en el menú.",
+        "Comprueba que aparecen las personas y añade alguna a tu lista. Vuelve a «Saludos»: ¡ahí está!",
+        "Pulsa el nombre de varias personas y observa en la pestaña Red cómo se hace una petición nueva cada vez.",
+        "Simula un error: en la pestaña Red, cambia «Sin limitación» (<em>No throttling</em>) por «Sin conexión» (<em>Offline</em>) y recarga. Después vuelve a activar la conexión y pulsa «Reintentar».",
+        "Modifica el formulario de contacto para que envíe el mensaje con <code>HttpClient.post</code>. Fíjate en el «Enviando…» y en la petición <code>POST</code> de la pestaña Red.",
+        "Quita <code>firstValueFrom(…)</code> (deja solo <code>this.http.post(…)</code>) y comprueba en la pestaña Red que la petición ya no se envía. Vuelve a ponerlo.",
+        "Extra: muestra también el email de cada persona y un contador «Mostrando N personas» con un <code>computed</code> sobre <code>usuarios.value()</code>. Ojo: comprueba antes <code>usuarios.hasValue()</code>."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Por qué una app Angular no se conecta directamente a la base de datos?",
+          "opciones": [
+            "Porque Angular no sabe trabajar con datos",
+            "Porque se ejecuta en el navegador del usuario: los datos se piden a una API del servidor, que es quien consulta la base de datos",
+            "Porque las bases de datos solo funcionan con Java",
+            "Sí se conecta, con HttpClient"
+          ],
+          "correcta": 1,
+          "explicacion": "El navegador no es un lugar seguro para tener credenciales de la base de datos. El backend expone una API y la app le hace peticiones HTTP."
+        },
+        {
+          "pregunta": "¿Qué hay que añadir en app.config.ts para poder usar HttpClient en Angular 22?",
+          "opciones": [
+            "provideHttpClient(), obligatoriamente",
+            "Nada: HttpClient está disponible por defecto y usa fetch",
+            "HttpClientModule",
+            "Una URL base para todas las peticiones"
+          ],
+          "correcta": 1,
+          "explicacion": "En Angular 22, HttpClient se proporciona automáticamente. provideHttpClient() solo hace falta para configuraciones especiales, como los interceptores."
+        },
+        {
+          "pregunta": "publicaciones = httpResource(() => `/posts?userId=${this.seleccionado().id}`). ¿Qué pasa cuando cambia seleccionado?",
+          "opciones": [
+            "Nada, hay que llamar a reload() a mano",
+            "Angular repite la petición automáticamente con la nueva URL",
+            "Da un error porque la URL no puede cambiar",
+            "Se borran los datos y no se vuelven a cargar"
+          ],
+          "correcta": 1,
+          "explicacion": "Como un computed, httpResource vigila los signals que lee para construir la URL y vuelve a pedir los datos cuando cambian."
+        },
+        {
+          "pregunta": "La petición de usuarios ha fallado. ¿Qué pasa si la plantilla lee usuarios.value()?",
+          "opciones": [
+            "Devuelve el defaultValue",
+            "Devuelve undefined",
+            "Lanza una excepción: hay que comprobar error() (o usar hasValue()) antes",
+            "Repite la petición"
+          ],
+          "correcta": 2,
+          "explicacion": "En estado de error, value() lanza «Resource is currently in an error state», aunque haya defaultValue."
+        },
+        {
+          "pregunta": "Escribes this.http.post(url, datos); y nada más. ¿Qué ocurre?",
+          "opciones": [
+            "Se envía la petición y se ignora la respuesta",
+            "Nada: el Observable es perezoso y la petición no se envía hasta que alguien se suscribe",
+            "Error de compilación",
+            "Se envía dos veces"
+          ],
+          "correcta": 1,
+          "explicacion": "Hace falta subscribe() o firstValueFrom() para que la petición se haga de verdad."
+        },
+        {
+          "pregunta": "¿Cuándo es mejor usar HttpClient directamente en lugar de httpResource?",
+          "opciones": [
+            "Para mostrar una lista de productos",
+            "Para enviar datos en un momento concreto, como al guardar un formulario",
+            "Nunca: httpResource lo sustituye por completo",
+            "Solo para peticiones GET"
+          ],
+          "correcta": 1,
+          "explicacion": "httpResource está pensado para leer datos ligados al estado; las acciones puntuales (POST, PUT, DELETE) se hacen con HttpClient."
+        }
+      ]
+    }
+  ]
+}
