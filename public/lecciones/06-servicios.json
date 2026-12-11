@@ -1,0 +1,297 @@
+{
+  "id": "06-servicios",
+  "numero": 6,
+  "titulo": "Servicios e inyección de dependencias",
+  "duracion": 25,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Hasta ahora, toda la lógica de <code>hola-angular</code> vive en <code>App</code>: la lista de nombres, cómo añadir y quitar, cómo guardar en localStorage… Funciona, pero ¿qué pasa si otro componente necesita esos datos? En esta lección vas a sacar esa lógica a un <strong>servicio</strong> y vas a ver cómo Angular lo entrega a cualquier componente que lo pida mediante la <strong>inyección de dependencias</strong>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El problema: datos que necesitan varios componentes"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Imagina que quieres que cada tarjeta de saludo muestre «Persona 2 de 4». <code>Saludo</code> necesitaría conocer la lista completa. Con lo que sabes hasta ahora, la única forma sería pasársela como input desde <code>App</code>. Y si más adelante otro componente, dentro de otro, también la necesitara, tendrías que ir pasándola de padre a hijo por todos los niveles intermedios, aunque ninguno de ellos la use.</p><p>Además, <code>App</code> está mezclando dos responsabilidades: <strong>mostrar</strong> la página y <strong>gestionar</strong> los datos. Cuanto más crezca la app, más difícil será de mantener.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Qué es un servicio"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Un servicio es una clase <strong>sin plantilla</strong> que agrupa datos y lógica que no pertenecen a un componente concreto. Por ejemplo:</p><ul><li><strong>Estado compartido</strong>: la lista de nombres, el usuario conectado, el carrito de la compra…</li><li><strong>Acceso a datos</strong>: pedir información a un servidor (lección 9) o leer y guardar en localStorage.</li><li><strong>Lógica reutilizable</strong>: cálculos, validaciones o formateos que usan varios componentes.</li></ul><p>Por defecto, Angular crea <strong>una sola instancia</strong> de cada servicio para toda la aplicación, y todos los componentes que lo piden reciben esa misma instancia. Por eso sirve para compartir datos.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Crear un servicio con el CLI"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng generate service servicios/nombres\n\n# Forma abreviada:\nng g s servicios/nombres"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Salida",
+      "codigo": "CREATE src/app/servicios/nombres.spec.ts (340 bytes)\nCREATE src/app/servicios/nombres.ts (83 bytes)"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/servicios/nombres.ts",
+      "codigo": "import { Service } from '@angular/core';\n\n@Service()\nexport class Nombres {}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Igual que <code>@Component</code> convierte una clase en componente, <code>@Service()</code> la convierte en servicio y la deja <strong>disponible automáticamente</strong> para toda la aplicación. No hay que registrarla en ningún sitio.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong><code>@Service</code> es nuevo de Angular 22.</strong> En versiones anteriores, y en la mayoría del código y tutoriales que encontrarás, los servicios se declaran así:</p><pre><code>@Injectable({ providedIn: 'root' })\nexport class NombresService {}</code></pre><p>El resultado es el mismo: un servicio único para toda la app. <code>@Injectable</code> sigue funcionando y no está obsoleto, así que es importante que lo reconozcas. Además, antes de Angular 20 el CLI generaba <code>nombres.service.ts</code> y la clase <code>NombresService</code>; si prefieres ese formato, usa <code>ng g s nombres --type=service</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Mover la lógica al servicio"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Llevamos al servicio todo lo que tiene que ver con <em>los datos</em> de la lista: el signal, el total, la persistencia y las operaciones para modificarla.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/servicios/nombres.ts",
+      "codigo": "import { Service, computed, effect, signal } from '@angular/core';\n\nconst CLAVE = 'hola-angular:nombres';\n\n@Service()\nexport class Nombres {\n  // Privado: solo el servicio puede modificar la lista\n  private readonly lista = signal<string[]>(leerNombres());\n\n  // Público y de solo lectura: el resto de la app puede leerla, pero no cambiarla\n  readonly todos = this.lista.asReadonly();\n  readonly total = computed(() => this.lista().length);\n\n  constructor() {\n    effect(() => localStorage.setItem(CLAVE, JSON.stringify(this.lista())));\n  }\n\n  agregar(nombre: string) {\n    const limpio = nombre.trim();\n    if (limpio && !this.lista().includes(limpio)) {\n      this.lista.update((lista) => [...lista, limpio]);\n    }\n  }\n\n  quitar(nombre: string) {\n    this.lista.update((lista) => lista.filter((n) => n !== nombre));\n  }\n\n  /** Posición (empezando en 1) de un nombre en la lista; 0 si no está. */\n  posicion(nombre: string) {\n    return this.lista().indexOf(nombre) + 1;\n  }\n}\n\nfunction leerNombres(): string[] {\n  const guardado = localStorage.getItem(CLAVE);\n  return guardado ? JSON.parse(guardado) : ['Ana', 'Luis', 'Eva'];\n}"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Fíjate en el patrón <strong>signal privado + versión de solo lectura</strong> con <code>asReadonly()</code>. Desde fuera, nadie puede hacer <code>nombres.todos.set([])</code> y vaciar la lista por accidente: la única forma de cambiarla es a través de <code>agregar()</code> y <code>quitar()</code>, que además validan los datos. Así toda la lógica de modificación está en un único sitio.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Usar el servicio: inject()"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para usar un servicio, el componente lo <strong>pide</strong> con <code>inject()</code>. No hace <code>new Nombres()</code>: es Angular quien lo crea (la primera vez) y se lo entrega.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component, computed, inject, signal } from '@angular/core';\nimport { DatePipe, UpperCasePipe } from '@angular/common';\nimport { RouterOutlet } from '@angular/router';\nimport { Saludo } from './saludo/saludo';\nimport { Nombres } from './servicios/nombres';\n\n@Component({\n  imports: [RouterOutlet, Saludo, DatePipe, UpperCasePipe],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {\n  nombres = inject(Nombres);\n\n  hoy = new Date();\n  ultimo = signal('nadie');\n  filtro = signal('');\n\n  filtrados = computed(() => {\n    const texto = this.filtro().toLowerCase();\n    return this.nombres.todos().filter((n) => n.toLowerCase().includes(texto));\n  });\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>App</code> queda mucho más corto: solo tiene lo que es propio de <em>esta pantalla</em>. En la plantilla, las llamadas pasan a hacerse a través del servicio:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n<p>Hoy es {{ hoy | date: 'fullDate' }}</p>\n\n<input #campo placeholder=\"Escribe un nombre\" (keyup.enter)=\"nombres.agregar(campo.value); campo.value = ''\" />\n<button (click)=\"nombres.agregar(campo.value); campo.value = ''\">Añadir</button>\n\n<p>\n  <input placeholder=\"🔍 Buscar…\" [value]=\"filtro()\" (input)=\"filtro.set($any($event.target).value)\" />\n  Mostrando {{ filtrados().length }} de {{ nombres.total() }}\n</p>\n\n@for (nombre of filtrados(); track nombre) {\n  <div class=\"fila\">\n    <app-saludo [nombre]=\"nombre\" (respondido)=\"ultimo.set($event)\" />\n    <button (click)=\"nombres.quitar(nombre)\" [attr.aria-label]=\"'Quitar a ' + nombre\">✕</button>\n  </div>\n} @empty {\n  @if (nombres.total() === 0) {\n    <p>No hay nadie a quien saludar. ¡Añade un nombre!</p>\n  } @else {\n    <p>Nadie coincide con «{{ filtro() }}».</p>\n  }\n}\n\n<p [class.destacado]=\"ultimo() !== 'nadie'\">Último en responder: {{ ultimo() | uppercase }}</p>\n\n<router-outlet />"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>¿Por qué <code>filtro</code> y <code>ultimo</code> se quedan en <code>App</code>?</strong> Porque son estado <em>de la pantalla</em>, no de los datos: lo que hay escrito en el buscador o quién respondió el último solo le importan a esta vista. No todo tiene que ir a un servicio; lleva allí lo que tenga sentido compartir o que sea lógica de los datos.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Compartir: el hijo también lo pide"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora viene lo interesante. <code>Saludo</code> quiere mostrar «Persona 2 de 4». En lugar de pasarle la lista como input, <strong>la pide él mismo</strong>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/saludo/saludo.ts",
+      "codigo": "import { Component, computed, inject, input, output } from '@angular/core';\nimport { Nombres } from '../servicios/nombres';\n\n@Component({\n  imports: [],\n  selector: 'app-saludo',\n  templateUrl: './saludo.html',\n  styleUrl: './saludo.scss',\n})\nexport class Saludo {\n  nombres = inject(Nombres);\n\n  nombre = input('mundo');\n  respondido = output<string>();\n\n  posicion = computed(() => this.nombres.posicion(this.nombre()));\n\n  responder() {\n    this.respondido.emit(this.nombre());\n  }\n}"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/saludo/saludo.html",
+      "codigo": "<div class=\"tarjeta\">\n  <p>¡Hola, {{ nombre() }}!</p>\n  <small>Persona {{ posicion() }} de {{ nombres.total() }}</small>\n  <button (click)=\"responder()\">Responder</button>\n</div>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>App</code> y cada <code>Saludo</code> reciben <strong>la misma instancia</strong> de <code>Nombres</code>. Cuando añades o quitas a alguien desde <code>App</code>, el signal del servicio cambia y todas las tarjetas actualizan su «de N» al instante, sin que nadie les pase nada.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-06/21-servicio-compartido.png",
+      "alt": "hola-angular con varias tarjetas de saludo; cada una muestra Persona N de M con el total de personas de la lista",
+      "pie": "Cada Saludo inyecta el servicio Nombres y sabe su posición y el total, sin recibirlos como input."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>¿Y el input <code>nombre</code>? Sigue teniendo sentido: cada tarjeta necesita saber <em>a quién</em> saluda, y eso lo decide el padre. Los inputs son para configurar un componente; los servicios, para compartir datos y lógica.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "La inyección de dependencias"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Lo que acabas de usar tiene nombre: <strong>inyección de dependencias</strong> (<em>dependency injection</em>, DI). Una <em>dependencia</em> es algo que una clase necesita para funcionar (<code>App</code> y <code>Saludo</code> dependen de <code>Nombres</code>). En lugar de que cada clase cree sus dependencias, las <strong>pide</strong> y un sistema externo, el <strong>inyector</strong> de Angular, se las proporciona.</p><p>Es como pedir un taxi: no fabricas el coche, dices qué necesitas y alguien te lo trae. Ventajas:</p><ul><li><strong>Una sola instancia compartida</strong> sin variables globales.</li><li><strong>Bajo acoplamiento</strong>: el componente no sabe cómo se crea el servicio ni qué necesita a su vez. Si <code>Nombres</code> pasara a leer de un servidor en vez de localStorage, los componentes no cambiarían.</li><li><strong>Fácil de probar</strong>: en los tests se le puede dar al componente un servicio falso en lugar del real.</li></ul>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los servicios del propio Angular se piden exactamente igual. Ya has visto alguno sin saberlo:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "import { inject } from '@angular/core';\nimport { Router } from '@angular/router';\nimport { HttpClient } from '@angular/common/http';\nimport { Title } from '@angular/platform-browser';\n\nrouter = inject(Router);       // navegar por código (lección 7)\nhttp = inject(HttpClient);     // pedir datos a un servidor (lección 9)\ntitulo = inject(Title);        // cambiar el título de la pestaña del navegador"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong><code>inject()</code> solo funciona al crear la clase</strong>: al declarar una propiedad o dentro del <code>constructor</code>. Si lo llamas dentro de un método que se ejecuta después (por ejemplo, al pulsar un botón), Angular da un error <code>NG0203</code>. Por eso los servicios se piden siempre arriba, como propiedades.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>Sintaxis antigua.</strong> Antes de <code>inject()</code>, las dependencias se pedían como parámetros del constructor: <code>constructor(private nombres: NombresService) {}</code>. Sigue funcionando y la verás a menudo, pero <code>inject()</code> es la forma recomendada actualmente.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Una instancia por componente"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Casi siempre querrás un servicio único para toda la app, que es lo que hace <code>@Service()</code>. Pero a veces conviene que cada componente tenga su <strong>propia</strong> instancia: por ejemplo, el estado de un formulario que aparece varias veces en la página. Para eso, desactiva el registro automático y añádelo a los <code>providers</code> del componente:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "@Service({ autoProvided: false })\nexport class EstadoFormulario { /* … */ }\n\n@Component({\n  selector: 'app-formulario',\n  providers: [EstadoFormulario],   // cada <app-formulario> crea el suyo\n  // …\n})\nexport class Formulario {\n  estado = inject(EstadoFormulario);\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si un componente pide un servicio que nadie ha proporcionado, la app falla con un error claro:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Consola del navegador",
+      "codigo": "NG0201: No provider found for `EstadoFormulario`."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Los servicios de este tutorial"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial usa tres servicios propios, todos con estado en signals. Están declarados con <code>@Service()</code>, igual que tu <code>Nombres</code>; la única diferencia es que siguen la convención de <code>--type=service</code>: sus archivos acaban en <code>.service.ts</code> y sus clases en <code>Service</code>:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Servicio", "Qué hace", "Quién lo usa"],
+      "filas": [
+        ["<code>LeccionesService</code>", "Carga el índice de lecciones desde <code>indice.json</code>", "La barra lateral, la portada y la página de lección"],
+        ["<code>ProgresoService</code>", "Guarda qué lecciones has completado (signal + effect + localStorage, como tu lista de nombres)", "La cabecera (barra de progreso), la barra lateral (✔) y la página de lección (botón «Marcar como completada»)"],
+        ["<code>TemaService</code>", "Tema claro u oscuro", "El botón ☾/☀ de la cabecera"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cuando marcas una lección como completada, la página de lección llama a <code>ProgresoService</code>, y la cabecera y la barra lateral, que inyectan el mismo servicio, se actualizan solas. Es exactamente lo que acabas de hacer con <code>Nombres</code> y <code>Saludo</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa un servicio de carrito con un signal privado y su versión de solo lectura, y un componente que lo usa.</p>",
+      "codigo": "@[[Service]]()\nexport class Carrito {\n  private readonly items = signal<string[]>([]);\n  readonly productos = this.items.[[asReadonly]]();\n  readonly cantidad = [[computed]](() => this.items().length);\n\n  anadir(p: string) {\n    this.items.update((l) => [...l, p]);\n  }\n}\n\n@Component({ /* … */ })\nexport class Cabecera {\n  carrito = [[inject]](Carrito);\n}\n\n<!-- cabecera.html -->\n<span>🛒 {{ carrito.[[cantidad()]] }}</span>"
+    },
+    {
+      "tipo": "practica",
+      "id": "06-servicios",
+      "titulo": "El servicio Nombres",
+      "html": "<p>Refactoriza tu <code>hola-angular</code>: la app debe funcionar igual que antes, pero con la lógica en un servicio.</p>",
+      "pasos": [
+        "Genera el servicio con <code>ng g s servicios/nombres</code> y mira el código que crea.",
+        "Mueve al servicio el signal de la lista, el <code>total</code>, el <code>effect</code> de localStorage, <code>leerNombres()</code>, <code>agregar()</code> y <code>quitar()</code>.",
+        "Haz la lista privada y expón <code>todos</code> con <code>asReadonly()</code>.",
+        "En <code>App</code>, inyecta el servicio con <code>inject(Nombres)</code> y adapta la plantilla. Comprueba que todo sigue funcionando, incluida la persistencia.",
+        "Inyecta también <code>Nombres</code> en <code>Saludo</code> y muestra «Persona N de M».",
+        "Añade y quita nombres y observa cómo se actualiza el «de M» de todas las tarjetas.",
+        "Prueba a escribir <code>nombres.todos.set([])</code> en <code>App</code> y lee el error de TypeScript: la lista está protegida.",
+        "Extra: crea un componente <code>resumen</code> que inyecte <code>Nombres</code> y muestre los nombres separados por comas. Colócalo en <code>App</code> sin pasarle ningún input."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué es un servicio en Angular?",
+          "opciones": [
+            "Un componente sin estilos",
+            "Una clase sin plantilla que agrupa datos y lógica para compartir entre componentes",
+            "Un servidor que ejecuta la aplicación",
+            "Un archivo de configuración"
+          ],
+          "correcta": 1,
+          "explicacion": "Los servicios no muestran nada; contienen estado, acceso a datos o lógica que usan los componentes."
+        },
+        {
+          "pregunta": "App y Saludo hacen inject(Nombres), con Nombres declarado con @Service(). ¿Qué reciben?",
+          "opciones": [
+            "Cada uno una instancia distinta",
+            "La misma instancia: un único servicio para toda la app",
+            "App recibe el servicio y Saludo, undefined",
+            "Da error porque un servicio solo se puede inyectar una vez"
+          ],
+          "correcta": 1,
+          "explicacion": "@Service() registra el servicio automáticamente con una sola instancia para toda la aplicación. Por eso sirve para compartir datos."
+        },
+        {
+          "pregunta": "¿Cuál es la forma equivalente a @Service() que encontrarás en código de versiones anteriores?",
+          "opciones": [
+            "@Component({ service: true })",
+            "@Injectable({ providedIn: 'root' })",
+            "@NgModule({ providers: [...] })",
+            "@Provider()"
+          ],
+          "correcta": 1,
+          "explicacion": "@Injectable({ providedIn: 'root' }) también crea un servicio único para toda la app. Sigue funcionando y es muy común."
+        },
+        {
+          "pregunta": "¿Por qué el servicio Nombres expone la lista con asReadonly()?",
+          "opciones": [
+            "Para que se cargue más rápido",
+            "Para que los componentes puedan leerla pero solo se pueda modificar a través de los métodos del servicio",
+            "Porque los signals no se pueden compartir de otra forma",
+            "Para que no se guarde en localStorage"
+          ],
+          "correcta": 1,
+          "explicacion": "Así la lógica de modificación (validar, evitar duplicados…) está en un único sitio y nadie puede cambiar la lista por accidente."
+        },
+        {
+          "pregunta": "¿Dónde se puede llamar a inject()?",
+          "opciones": [
+            "En cualquier método, en cualquier momento",
+            "Solo al crear la clase: al declarar propiedades o en el constructor",
+            "Solo en main.ts",
+            "Solo en los servicios, nunca en componentes"
+          ],
+          "correcta": 1,
+          "explicacion": "inject() necesita un «contexto de inyección», que solo existe mientras Angular crea la clase. Fuera de él da el error NG0203."
+        }
+      ]
+    }
+  ]
+}

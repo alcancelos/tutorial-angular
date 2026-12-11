@@ -52,8 +52,8 @@
     "numero": 6,
     "titulo": "Servicios e inyección de dependencias",
     "descripcion": "Compartir lógica y estado entre componentes con inject().",
-    "duracion": 15,
-    "disponible": false
+    "duracion": 25,
+    "disponible": true
   },
   {
     "id": "07-routing",

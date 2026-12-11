@@ -1,9 +1,9 @@
-import { Injectable, computed } from '@angular/core';
+import { Service, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { ResumenLeccion } from '../modelos/leccion';
 
 /** Carga el índice de lecciones desde public/lecciones/indice.json. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LeccionesService {
   private readonly recurso = httpResource<ResumenLeccion[]>(() => 'lecciones/indice.json', {
     defaultValue: [],

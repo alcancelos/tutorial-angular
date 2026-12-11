@@ -1,4 +1,4 @@
-import { Injectable, effect, signal } from '@angular/core';
+import { Service, effect, signal } from '@angular/core';
 
 const CLAVE = 'tutorial-angular:progreso';
 
@@ -6,7 +6,7 @@ const CLAVE = 'tutorial-angular:progreso';
  * Guarda qué lecciones ha completado el alumno.
  * El estado vive en un signal y un effect lo persiste en localStorage.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ProgresoService {
   readonly completadas = signal<string[]>(leer());
 

@@ -1,11 +1,11 @@
-import { Injectable, effect, signal } from '@angular/core';
+import { Service, effect, signal } from '@angular/core';
 
 export type Tema = 'claro' | 'oscuro';
 
 const CLAVE = 'tutorial-angular:tema';
 
 /** Tema claro/oscuro: se aplica como atributo data-tema en <html>. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class TemaService {
   readonly tema = signal<Tema>(inicial());
 
