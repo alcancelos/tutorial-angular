@@ -1,0 +1,339 @@
+{
+  "id": "04-templates",
+  "numero": 4,
+  "titulo": "Templates",
+  "duracion": 25,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>La plantilla (<em>template</em>) es el HTML de un componente, pero con superpoderes: puede mostrar datos, reaccionar a lo que hace el usuario, decidir qué se muestra y repetir elementos. En esta lección vas a ver toda esa sintaxis aplicándola a tu <code>hola-angular</code>: en lugar de tres saludos escritos a mano, tendrás una lista de nombres a la que puedes añadir y quitar personas.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Toda la sintaxis de las plantillas se resume en cuatro símbolos:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Sintaxis", "Nombre", "Para qué", "Ejemplo"],
+      "filas": [
+        ["<code>{{ }}</code>", "Interpolación", "Mostrar un valor como texto", "<code>{{ nombre() }}</code>"],
+        ["<code>[ ]</code>", "Property binding", "Dar valor a una propiedad o atributo", "<code>[disabled]=\"cargando\"</code>"],
+        ["<code>( )</code>", "Event binding", "Reaccionar a un evento", "<code>(click)=\"guardar()\"</code>"],
+        ["<code>@</code>", "Control flow", "Condiciones, bucles y variables", "<code>@if</code>, <code>@for</code>, <code>@switch</code>, <code>@let</code>"]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Interpolación: {{ }}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Lo que va entre dobles llaves es una <strong>expresión</strong> que Angular evalúa y convierte en texto. Puede ser una propiedad del componente, una operación o la llamada a un método:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<p>¡Hola, {{ nombre() }}!</p>\n<p>Tienes {{ edad + 1 }} años el año que viene.</p>\n<p>{{ activo ? 'Conectado' : 'Desconectado' }}</p>\n<p>{{ usuario()?.email ?? 'Sin email' }}</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<ul><li>El operador <code>?.</code> evita errores si el valor es <code>null</code> o <code>undefined</code>: <code>usuario()?.email</code> no falla si no hay usuario.</li><li><code>??</code> da un valor alternativo cuando lo de la izquierda es <code>null</code> o <code>undefined</code>.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Mantén las expresiones cortas. Si una interpolación empieza a tener lógica (varios <code>?</code>, cálculos…), muévela a una propiedad o método del componente. La plantilla debe leerse como HTML, no como un programa.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>La interpolación es <strong>segura</strong>: si el valor contiene HTML, por ejemplo <code>&lt;script&gt;</code>, se muestra como texto, no se ejecuta. Angular protege así frente a ataques XSS sin que tengas que hacer nada.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Property binding: [ ]"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ya lo usaste en la lección 3 para pasar un input: <code>[nombre]=\"variable\"</code>. Sirve para cualquier propiedad de un elemento HTML, no solo para inputs de tus componentes:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<button [disabled]=\"nombres().length >= 10\">Añadir</button>\n<img [src]=\"fotoUrl\" [alt]=\"'Foto de ' + nombre()\" />\n\n<!-- Atributos que no son propiedades del elemento: prefijo attr. -->\n<button [attr.aria-label]=\"'Quitar a ' + nombre\">✕</button>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>También hay bindings especiales para <strong>clases</strong> y <strong>estilos</strong>, muy útiles para cambiar el aspecto según el estado:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<!-- Añade la clase «destacado» solo si la condición es verdadera -->\n<p [class.destacado]=\"ultimo() !== 'nadie'\">…</p>\n\n<!-- Varias clases a la vez con un objeto -->\n<li [class]=\"{ activa: esActual, completada: hecha }\">…</li>\n\n<!-- Estilos sueltos; con unidad incluida en el nombre -->\n<div [style.color]=\"color\" [style.width.px]=\"ancho\">…</div>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Recuerda la diferencia: <code>alt=\"nombre\"</code> pone el <em>texto</em> «nombre»; <code>[alt]=\"nombre\"</code> evalúa la expresión <code>nombre</code>. Si dentro de un binding quieres un texto fijo, va entre comillas simples: <code>[alt]=\"'Foto'\"</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Event binding: ( )"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Entre paréntesis va el nombre del evento y, entre comillas, lo que hay que hacer cuando ocurre. Funciona con cualquier evento del DOM (<code>click</code>, <code>input</code>, <code>submit</code>, <code>mouseenter</code>…) y con los outputs de tus componentes:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<button (click)=\"guardar()\">Guardar</button>\n\n<!-- $event es el objeto del evento (o el valor emitido por un output) -->\n<input (input)=\"buscar($any($event.target).value)\" />\n<app-saludo (respondido)=\"ultimo.set($event)\" />\n\n<!-- Filtros de teclado: solo se dispara con Enter -->\n<input (keyup.enter)=\"agregar()\" />\n\n<!-- Varias sentencias, separadas por ; -->\n<button (click)=\"agregar(); limpiar()\">Añadir</button>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Variables de plantilla: #"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Con <code>#nombre</code> en un elemento creas una referencia a él que puedes usar en cualquier otra parte de la plantilla. Es la forma más rápida de leer lo que el usuario ha escrito en un campo, sin necesidad de un formulario:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<input #campo placeholder=\"Escribe un nombre\" />\n<button (click)=\"agregar(campo.value); campo.value = ''\">Añadir</button>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Al pulsar el botón, se llama a <code>agregar()</code> con el texto del campo y después se vacía el campo. Para formularios de verdad, con validaciones, usarás los formularios reactivos de la lección 8.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Condiciones: @if"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Muestra u oculta una parte de la plantilla según una condición. Lo que no se cumple <strong>no existe</strong> en la página: Angular no lo crea, no solo lo esconde.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "@if (nombres().length === 0) {\n  <p>No hay nadie.</p>\n} @else if (nombres().length === 1) {\n  <p>Solo hay una persona.</p>\n} @else {\n  <p>Hay {{ nombres().length }} personas.</p>\n}\n\n<!-- Guardar el resultado de la condición en una variable con «as» -->\n@if (usuario(); as u) {\n  <p>Hola, {{ u.nombre }}</p>\n}"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Bucles: @for"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Repite un bloque por cada elemento de una lista. Tiene dos particularidades:</p><ul><li><strong><code>track</code> es obligatorio.</strong> Le dice a Angular cómo identificar cada elemento (por un <code>id</code>, por el propio valor si es único…). Así, cuando la lista cambia, solo actualiza los elementos que han cambiado en lugar de redibujarlo todo.</li><li><strong><code>@empty</code></strong> (opcional) se muestra cuando la lista está vacía.</li></ul>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "@for (nombre of nombres(); track nombre) {\n  <app-saludo [nombre]=\"nombre\" />\n} @empty {\n  <p>No hay nadie a quien saludar.</p>\n}\n\n<!-- Variables disponibles dentro del bucle -->\n@for (tarea of tareas(); track tarea.id; let i = $index, ultima = $last) {\n  <li [class.ultima]=\"ultima\">{{ i + 1 }}. {{ tarea.titulo }}</li>\n}"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Variable", "Valor"],
+      "filas": [
+        ["<code>$index</code>", "Posición del elemento (empieza en 0)"],
+        ["<code>$count</code>", "Número total de elementos"],
+        ["<code>$first</code> / <code>$last</code>", "<code>true</code> si es el primero / el último"],
+        ["<code>$even</code> / <code>$odd</code>", "<code>true</code> si la posición es par / impar"]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Usa en <code>track</code> algo que identifique al elemento de forma única y estable, normalmente su <code>id</code>. <code>track $index</code> funciona, pero si insertas o borras elementos en medio de la lista Angular tendrá que rehacer más trabajo del necesario.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Varios casos: @switch"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "@switch (nivel()) {\n  @case ('basico') { <span>🟢 Básico</span> }\n  @case ('medio') { <span>🟡 Medio</span> }\n  @default { <span>🔴 Avanzado</span> }\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial usa <code>@switch</code> para pintar cada bloque de una lección con su componente: según el <code>tipo</code> del bloque (<code>texto</code>, <code>codigo</code>, <code>quiz</code>…) elige qué componente mostrar.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Variables locales: @let"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si usas la misma expresión varias veces, guárdala en una variable de plantilla:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "@let total = nombres().length;\n\n<p>Hay {{ total }} {{ total === 1 ? 'persona' : 'personas' }}.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Sintaxis antigua.</strong> Hasta Angular 17, las condiciones y los bucles se escribían con directivas: <code>*ngIf=\"condicion\"</code>, <code>*ngFor=\"let x of lista\"</code> y <code>[ngSwitch]</code>. Seguirás encontrándolas en código y tutoriales anteriores. Hacen lo mismo, pero la sintaxis con <code>@</code> es más legible, no necesita importar nada y es la recomendada. Incluso hay una migración automática: <code>ng generate @angular/core:control-flow</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Pipes: transformar al mostrar"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Un <em>pipe</em> transforma un valor solo para mostrarlo, sin cambiar el dato original. Se escribe con una barra vertical <code>|</code> y puede recibir parámetros tras <code>:</code>.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<p>{{ nombre | uppercase }}</p>                <!-- ANA -->\n<p>{{ hoy | date: 'fullDate' }}</p>          <!-- viernes, 11 de diciembre de 2026 -->\n<p>{{ hoy | date: 'dd/MM/yyyy' }}</p>        <!-- 11/12/2026 -->\n<p>{{ precio | currency: 'EUR' }}</p>        <!-- 1.234,50 € -->\n<p>{{ 0.256 | percent }}</p>                 <!-- 26 % -->"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Los pipes, como los componentes, hay que <strong>importarlos</strong> en el componente que los usa. Los más comunes vienen en <code>@angular/common</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "codigo": "import { DatePipe, UpperCasePipe, CurrencyPipe } from '@angular/common';\n\n@Component({\n  imports: [DatePipe, UpperCasePipe, CurrencyPipe],\n  // …\n})"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Fechas y monedas en español.</strong> Por defecto Angular usa el formato de Estados Unidos: <code>{{ hoy | date: 'fullDate' }}</code> muestra <em>«Friday, December 11, 2026»</em> y <code>{{ 1234.5 | currency: 'EUR' }}</code> muestra <em>«€1,234.50»</em>. Para usar el formato español, registra los datos del idioma y configúralo como idioma de la app en <code>app.config.ts</code> (ver el código siguiente).</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.config.ts",
+      "codigo": "import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';\nimport { registerLocaleData } from '@angular/common';\nimport localeEs from '@angular/common/locales/es';\nimport { provideRouter } from '@angular/router';\nimport { routes } from './app.routes';\n\nregisterLocaleData(localeEs);\n\nexport const appConfig: ApplicationConfig = {\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideRouter(routes),\n    { provide: LOCALE_ID, useValue: 'es' },\n  ],\n};"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Todo junto en hola-angular"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Vamos a sustituir los tres saludos fijos por una lista. Primero el componente: los nombres pasan a ser un signal con una lista y se añaden dos métodos para modificarla.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.ts",
+      "codigo": "import { Component, signal } from '@angular/core';\nimport { DatePipe, UpperCasePipe } from '@angular/common';\nimport { RouterOutlet } from '@angular/router';\nimport { Saludo } from './saludo/saludo';\n\n@Component({\n  imports: [RouterOutlet, Saludo, DatePipe, UpperCasePipe],\n  selector: 'app-root',\n  styleUrl: './app.scss',\n  templateUrl: './app.html',\n})\nexport class App {\n  hoy = new Date();\n  nombres = signal(['Ana', 'Luis', 'Eva']);\n  ultimo = signal('nadie');\n\n  agregar(nombre: string) {\n    const limpio = nombre.trim();\n    if (limpio && !this.nombres().includes(limpio)) {\n      this.nombres.update((lista) => [...lista, limpio]);\n    }\n  }\n\n  quitar(nombre: string) {\n    this.nombres.update((lista) => lista.filter((n) => n !== nombre));\n  }\n}"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><code>update()</code> cambia el valor de un signal a partir del anterior. Fíjate en que no se modifica la lista existente (no se usa <code>push</code>), sino que se crea una nueva: con <code>[...lista, limpio]</code> para añadir y con <code>filter</code> para quitar. Por qué se hace así lo verás en la lección 5.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "src/app/app.html",
+      "codigo": "<h1>¡Hola, mundo!</h1>\n<p>Hoy es {{ hoy | date: 'fullDate' }}</p>\n\n<input #campo placeholder=\"Escribe un nombre\" (keyup.enter)=\"agregar(campo.value); campo.value = ''\" />\n<button (click)=\"agregar(campo.value); campo.value = ''\">Añadir</button>\n\n@for (nombre of nombres(); track nombre) {\n  <div class=\"fila\">\n    <app-saludo [nombre]=\"nombre\" (respondido)=\"ultimo.set($event)\" />\n    <button (click)=\"quitar(nombre)\" [attr.aria-label]=\"'Quitar a ' + nombre\">✕</button>\n  </div>\n} @empty {\n  <p>No hay nadie a quien saludar. ¡Añade un nombre!</p>\n}\n\n<p [class.destacado]=\"ultimo() !== 'nadie'\">Último en responder: {{ ultimo() | uppercase }}</p>\n\n<router-outlet />"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "scss",
+      "archivo": "src/app/app.scss",
+      "codigo": ".fila {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n\n  app-saludo {\n    flex: 1;            // la tarjeta ocupa todo el ancho que queda\n  }\n}\n\n.destacado {\n  font-weight: bold;\n  color: green;\n}"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-04/17-lista.png",
+      "alt": "hola-angular con la fecha viernes, 11 de diciembre de 2026 en español, un campo de texto con el botón Añadir, la lista de saludos a Ana, Luis, Eva y Alejandro con un botón ✕ en cada fila, y el texto Último en responder: NADIE",
+      "pie": "La lista de saludos con un nombre añadido desde el campo de texto. La fecha sale en español gracias a LOCALE_ID y «NADIE» en mayúsculas por el pipe uppercase. Al pulsar un «Responder», ese texto se pondrá en verde por el binding [class.destacado]."
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-04/18-lista-vacia.png",
+      "alt": "hola-angular después de quitar a todos: se muestra el mensaje No hay nadie a quien saludar. ¡Añade un nombre!",
+      "pie": "Al quitar todos los nombres se muestra el bloque @empty."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa la plantilla: un botón que se desactiva cuando hay 5 tareas, la lista de tareas con su número y un mensaje cuando no hay ninguna.</p>",
+      "codigo": "<button [[[disabled]]]=\"tareas().length >= 5\" [[(click)]]=\"agregar()\">Añadir</button>\n\n[[@for]] (tarea of tareas(); [[track]] tarea.id; let i = [[$index]]) {\n  <li [class.hecha]=\"tarea.hecha\">{{ i + 1 }}. {{ tarea.titulo | [[uppercase]] }}</li>\n} [[@empty]] {\n  <p>No hay tareas.</p>\n}"
+    },
+    {
+      "tipo": "practica",
+      "id": "04-templates",
+      "titulo": "Lista de saludos",
+      "html": "<p>Transforma tu <code>hola-angular</code> siguiendo la sección «Todo junto».</p>",
+      "pasos": [
+        "Muestra la fecha de hoy con el pipe <code>date</code> (recuerda importar <code>DatePipe</code>).",
+        "Configura el idioma español en <code>app.config.ts</code> y comprueba que la fecha sale en español.",
+        "Cambia los tres <code>&lt;app-saludo&gt;</code> fijos por un <code>@for</code> sobre el signal <code>nombres</code>.",
+        "Añade el campo de texto con <code>#campo</code> y el botón «Añadir». Comprueba que también funciona pulsando Enter.",
+        "Añade el botón ✕ en cada fila para quitar a esa persona.",
+        "Quita a todos y comprueba que aparece el mensaje de <code>@empty</code>.",
+        "Haz que «Último en responder» se vea destacado con <code>[class.destacado]</code> solo cuando alguien haya respondido.",
+        "Extra: con <code>@let</code>, muestra «Hay N personas» encima de la lista, en singular o plural según corresponda.",
+        "Extra: desactiva el botón «Añadir» con <code>[disabled]</code> cuando ya haya 5 personas."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué sintaxis usas para ejecutar un método cuando el usuario pulsa un botón?",
+          "opciones": ["[click]=\"guardar()\"", "(click)=\"guardar()\"", "{{ click: guardar() }}", "@click (guardar())"],
+          "correcta": 1,
+          "explicacion": "Los paréntesis son para eventos (de la vista al componente); los corchetes, para propiedades (del componente a la vista)."
+        },
+        {
+          "pregunta": "¿Qué hace @empty en un bloque @for?",
+          "opciones": [
+            "Vacía la lista",
+            "Muestra su contenido cuando la lista no tiene elementos",
+            "Salta los elementos vacíos de la lista",
+            "Se ejecuta al terminar el bucle"
+          ],
+          "correcta": 1,
+          "explicacion": "@empty es opcional y evita tener que escribir un @if aparte para el caso de la lista vacía."
+        },
+        {
+          "pregunta": "¿Para qué sirve track en @for?",
+          "opciones": [
+            "Para ordenar la lista",
+            "Para contar los elementos",
+            "Para que Angular identifique cada elemento y solo actualice los que cambian",
+            "Es opcional y solo sirve para depurar"
+          ],
+          "correcta": 2,
+          "explicacion": "track es obligatorio: con él, Angular sabe qué elemento es cada uno y, cuando la lista cambia, solo toca lo necesario."
+        },
+        {
+          "pregunta": "Escribes {{ hoy | date: 'fullDate' }} y aparece «Friday, December 11, 2026». ¿Qué falta para que salga en español?",
+          "opciones": [
+            "Cambiar el idioma del sistema operativo",
+            "Registrar los datos del idioma español y configurar LOCALE_ID como 'es'",
+            "Escribir la fecha a mano",
+            "Usar el pipe uppercase"
+          ],
+          "correcta": 1,
+          "explicacion": "Angular usa en-US por defecto. Con registerLocaleData(localeEs) y { provide: LOCALE_ID, useValue: 'es' } los pipes formatean en español."
+        },
+        {
+          "pregunta": "¿Qué pasa con el contenido de un @if cuya condición es falsa?",
+          "opciones": [
+            "Se oculta con display: none",
+            "No se crea: no existe en la página",
+            "Se muestra en gris",
+            "Se crea pero vacío"
+          ],
+          "correcta": 1,
+          "explicacion": "@if añade o elimina los elementos de la página. Si dentro hay componentes, se crean y destruyen según la condición."
+        }
+      ]
+    }
+  ]
+}

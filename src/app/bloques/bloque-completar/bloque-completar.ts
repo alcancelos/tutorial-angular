@@ -17,7 +17,8 @@ export class BloqueCompletar {
     const segmentos: Segmento[] = [];
     let indice = 0;
     this.bloque()
-      .codigo.split(/\[\[(.+?)\]\]/)
+      // La respuesta no puede contener corchetes: así «[[[disabled]]]» se lee como «[» + hueco + «]»
+      .codigo.split(/\[\[([^[\]]+?)\]\]/)
       .forEach((parte, i) => {
         // split con grupo de captura: las posiciones impares son el contenido de los huecos
         if (i % 2 === 0) segmentos.push({ tipo: 'texto', texto: parte });
