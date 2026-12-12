@@ -5,6 +5,7 @@ import xml from 'highlight.js/lib/languages/xml';
 import scss from 'highlight.js/lib/languages/scss';
 import json from 'highlight.js/lib/languages/json';
 import bash from 'highlight.js/lib/languages/bash';
+import yaml from 'highlight.js/lib/languages/yaml';
 import { BloqueCodigo as Modelo } from '../../modelos/leccion';
 
 // Solo registramos los lenguajes que usa el tutorial, para no cargar los ~190 de highlight.js.
@@ -13,6 +14,7 @@ hljs.registerLanguage('html', xml);
 hljs.registerLanguage('scss', scss);
 hljs.registerLanguage('json', json);
 hljs.registerLanguage('bash', bash);
+hljs.registerLanguage('yaml', yaml);
 
 @Component({
   selector: 'app-bloque-codigo',

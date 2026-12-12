@@ -1,0 +1,361 @@
+{
+  "id": "10-build-y-deploy",
+  "numero": 10,
+  "titulo": "Build y deploy a GitHub Pages",
+  "duracion": 30,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Tu <code>hola-angular</code> ya tiene varias páginas, un formulario y datos de una API, pero solo funciona en tu ordenador, con <code>ng serve</code>. En esta lección vas a <strong>publicarla en internet</strong>, gratis, con <strong>GitHub Pages</strong>. Al terminar tendrás una dirección del tipo <code>https://TU-USUARIO.github.io/hola-angular/</code> que podrás abrir desde el móvil o enviar a quien quieras. Y además se actualizará sola cada vez que subas un cambio.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Desarrollo y producción"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>ng serve</code> está pensado para <strong>desarrollar</strong>: compila rápido, recarga al guardar y da mensajes de error detallados. Pero no genera ningún archivo que puedas subir a un servidor. Para eso está <code>ng build</code>, que prepara la versión de <strong>producción</strong>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng build"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Salida (algo así)",
+      "codigo": "Initial chunk files | Names         |  Raw size | Estimated transfer size\nmain-FBMF25SA.js    | main          | 173.85 kB |                44.08 kB\nchunk-PXJ2BQBZ.js   | -             | 158.67 kB |                46.92 kB\nchunk-6OO2AY5G.js   | -             |  24.09 kB |                 7.01 kB\nstyles-5INURTSO.css | styles        |   0 bytes |                 0 bytes\n\n                    | Initial total | 356.61 kB |                98.02 kB\n\nLazy chunk files    | Names         |  Raw size | Estimated transfer size\nchunk-PCV5HFIY.js   | ejemplos      |   2.70 kB |                 1.12 kB\nchunk-GWOUOVPF.js   | acerca        | 383 bytes |               383 bytes\n\nOutput location: D:\\UNIR\\dev\\hola-angular\\dist\\hola-angular"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ya conoces esta salida de la lección 7. Lo que hace <code>ng build</code>:</p><ul><li><strong>Compila</strong> TypeScript y las plantillas a JavaScript que entiende el navegador.</li><li><strong>Minifica</strong>: elimina espacios, comentarios y nombres largos. Por eso la columna <em>Estimated transfer size</em> (lo que se descarga realmente, comprimido) es mucho menor que <em>Raw size</em>.</li><li><strong>Elimina el código que no se usa</strong> (<em>tree shaking</em>): de Angular solo se incluye lo que tu app necesita.</li><li><strong>Separa los chunks lazy</strong>: <code>ejemplos</code> y <code>acerca</code> se descargan solo al visitarlas.</li><li>Añade un <strong>código único</strong> al nombre de cada archivo (<code>main-FBMF25SA.js</code>), que cambia cuando cambia el contenido. Así el navegador nunca usa una versión antigua guardada en caché.</li></ul>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El resultado queda en <code>dist/hola-angular/browser/</code>: un <code>index.html</code>, unos cuantos <code>.js</code> y <code>.css</code>, y lo que tengas en <code>public/</code>. Son archivos <strong>estáticos</strong>: no hace falta Node ni Angular en el servidor. Cualquier sitio capaz de servir archivos puede publicarlos, y GitHub Pages es uno de ellos.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>La carpeta <code>dist/</code> está en el <code>.gitignore</code>: no se sube al repositorio. Lo que vas a subir es el código fuente, y será GitHub quien ejecute <code>ng build</code> en sus servidores. Lo verás enseguida.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Dos problemas antes de publicar"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si subieras tal cual el contenido de <code>dist</code>, la app no funcionaría bien. Hay dos problemas que <strong>no aparecen con <code>ng serve</code></strong>, y por eso pillan por sorpresa a casi todo el mundo la primera vez.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Problema 1: la app no está en la raíz"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Tu app se publicará en <code>https://TU-USUARIO.github.io/<strong>hola-angular/</strong></code>, dentro de una carpeta con el nombre del repositorio. Pero el <code>index.html</code> generado contiene esta etiqueta:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "codigo": "<base href=\"/\">"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>&lt;base href&gt;</code> le dice al navegador desde dónde debe buscar los archivos con dirección relativa. Con <code>/</code>, buscaría <code>main-FBMF25SA.js</code> en <code>https://TU-USUARIO.github.io/main-FBMF25SA.js</code>, fuera de tu carpeta, y no lo encontraría. Resultado: una <strong>página en blanco</strong>, y en la consola, errores 404 de los archivos <code>.js</code>.</p><p>La solución es indicar la carpeta al compilar:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "ng build --base-href /hola-angular/"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora el <code>index.html</code> lleva <code>&lt;base href=\"/hola-angular/\"&gt;</code> y todo se busca dentro de la carpeta correcta: los scripts, los chunks lazy y también las URLs relativas de tu código, como un <code>httpResource(() =&gt; 'personas.json')</code>. Fíjate en las dos barras: al principio y al final.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Si usas Git Bash en Windows</strong>, este comando no funciona como esperas: Git Bash convierte los argumentos que empiezan por <code>/</code> en rutas de Windows, y el resultado es <code>&lt;base href=\"C:/Program Files/Git/hola-angular/\"&gt;</code>. Ejecútalo desde PowerShell o desde el terminal de VS Code con PowerShell. En la publicación automática no hay problema, porque GitHub compila en Linux.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Problema 2: recargar una página da error 404"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>GitHub Pages es un servidor muy sencillo: cuando le pides una dirección, busca <strong>un archivo con ese nombre</strong>. Si existe, lo devuelve; si no, responde con su página de error 404.</p><p>En tu carpeta publicada solo hay <code>index.html</code> y los <code>.js</code>. <strong>No existe ningún archivo <code>persona/Luis</code></strong>: esa página la construye Angular en el navegador, como viste en la lección 7. Por eso:</p><ul><li><strong>Navegando dentro de la app</strong> (de la lista a la página de Luis) todo funciona, porque es Angular quien cambia la URL sin pedirle nada al servidor.</li><li><strong>Si recargas con F5</strong> estando en <code>/hola-angular/persona/Luis</code>, o alguien abre ese enlace directamente, el navegador le pide al servidor ese archivo, que no existe, y aparece el 404 de GitHub. Angular ni siquiera llega a arrancar.</li></ul><p>Con <code>ng serve</code> no lo habías notado porque el servidor de desarrollo de Angular devuelve <code>index.html</code> ante cualquier dirección desconocida.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "La solución: rutas con #"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Añade <code>withHashLocation()</code> a la configuración del router:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "src/app/app.config.ts",
+      "codigo": "import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';\nimport { registerLocaleData } from '@angular/common';\nimport localeEs from '@angular/common/locales/es';\nimport { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';\nimport { routes } from './app.routes';\n\nregisterLocaleData(localeEs);\n\nexport const appConfig: ApplicationConfig = {\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideRouter(routes, withComponentInputBinding(), withHashLocation()),\n    { provide: LOCALE_ID, useValue: 'es' },\n  ],\n};"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ahora las URLs de la app llevan un <code>#</code> delante de la ruta:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Antes", "Con withHashLocation()"],
+      "filas": [
+        ["<code>/hola-angular/persona/Luis</code>", "<code>/hola-angular/#/persona/Luis</code>"],
+        ["<code>/hola-angular/contacto</code>", "<code>/hola-angular/#/contacto</code>"]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La clave es que <strong>el navegador nunca envía al servidor lo que va después del <code>#</code></strong>: esa parte solo la usa la página. Así que, abras la ruta que abras, el servidor siempre recibe una petición a <code>/hola-angular/</code>, devuelve <code>index.html</code>, Angular arranca, lee la parte del <code>#</code> y muestra la página correcta.</p><p>No tienes que cambiar nada más: los <code>routerLink</code>, las rutas y los <code>router.navigate()</code> siguen igual, y Angular añade el <code>#</code> por ti al generar los enlaces.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p><strong>Otras soluciones que existen.</strong> El <code>#</code> funciona en cualquier servidor sin configuración, a cambio de unas URLs algo menos limpias. También verás estas otras:</p><ul><li><strong>Configurar el servidor</strong> para que devuelva <code>index.html</code> ante cualquier ruta desconocida, como hace <code>ng serve</code>. Es lo habitual en servidores propios (Nginx, Apache) y en otros alojamientos (Netlify, Vercel, Firebase Hosting), pero GitHub Pages no lo permite.</li><li><strong>Copiar <code>index.html</code> como <code>404.html</code></strong>: GitHub Pages muestra ese archivo cuando no encuentra algo, así que la app arranca igualmente. Funciona, pero el servidor responde con un código de error por debajo.</li><li><strong>Prerenderizar</strong>: Angular genera de antemano un HTML real por cada página. Requiere configurar SSR y solo sirve para páginas que se conocen de antemano, así que no valdría para <code>/persona/:nombre</code>.</li></ul>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Publicar automáticamente: GitHub Actions"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Podrías compilar en tu ordenador y subir la carpeta <code>dist</code> a mano cada vez, pero es pesado y es fácil olvidarse de algún paso. Es mejor que lo haga GitHub. <strong>GitHub Actions</strong> es un servicio de GitHub que ejecuta tareas automáticamente cuando ocurre algo en tu repositorio, por ejemplo cuando haces <code>push</code>. A esto se le llama <strong>integración y despliegue continuos</strong> (CI/CD).</p><p>Las tareas se describen en un archivo <strong>YAML</strong> (un formato de configuración basado en la indentación) dentro de la carpeta <code>.github/workflows/</code>. Crea este archivo en tu <code>hola-angular</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "yaml",
+      "archivo": ".github/workflows/publicar.yml",
+      "codigo": "# Compila la app y la publica en GitHub Pages en cada push a main.\nname: Publicar en GitHub Pages\n\non:\n  push:\n    branches: [main]\n  # Permite lanzarlo a mano desde la pestaña Actions\n  workflow_dispatch:\n\n# Permisos que necesita el token de GitHub para publicar en Pages\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# Si llegan varios push seguidos, no publicar dos veces a la vez\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  publicar:\n    environment:\n      name: github-pages\n      url: ${{ steps.despliegue.outputs.page_url }}\n    runs-on: ubuntu-latest\n    steps:\n      - name: Descargar el código\n        uses: actions/checkout@v7\n\n      - name: Instalar Node\n        uses: actions/setup-node@v7\n        with:\n          node-version: 26\n          cache: npm\n\n      - name: Instalar dependencias\n        run: npm ci\n\n      - name: Compilar\n        run: npx ng build --base-href /hola-angular/\n\n      - name: Preparar Pages\n        uses: actions/configure-pages@v6\n\n      - name: Subir la web\n        uses: actions/upload-pages-artifact@v5\n        with:\n          path: dist/hola-angular/browser\n\n      - name: Publicar\n        id: despliegue\n        uses: actions/deploy-pages@v5"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Parece mucho, pero se lee de arriba abajo:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Parte", "Qué hace"],
+      "filas": [
+        ["<code>on</code>", "<strong>Cuándo</strong> se ejecuta: en cada <code>push</code> a la rama <code>main</code>, o a mano con <code>workflow_dispatch</code>."],
+        ["<code>permissions</code>", "Da permiso para publicar en Pages."],
+        ["<code>runs-on: ubuntu-latest</code>", "GitHub crea una máquina Linux nueva y vacía solo para esta tarea, y la destruye al terminar."],
+        ["<code>checkout</code>", "Descarga tu código en esa máquina."],
+        ["<code>setup-node</code>", "Instala Node 26, el mismo que usas tú."],
+        ["<code>npm ci</code>", "Instala las dependencias <strong>exactamente</strong> con las versiones de <code>package-lock.json</code>. A diferencia de <code>npm install</code>, nunca lo modifica: si no coincide con <code>package.json</code>, falla."],
+        ["<code>ng build --base-href /hola-angular/</code>", "Compila para producción, con la solución al problema 1."],
+        ["<code>upload-pages-artifact</code>", "Empaqueta la carpeta <code>dist/hola-angular/browser</code>."],
+        ["<code>deploy-pages</code>", "La publica en GitHub Pages."]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>En YAML <strong>la indentación importa</strong>, como en Python: se usan espacios, nunca tabuladores, y cada nivel debe estar bien alineado. Si GitHub dice que el workflow no es válido, revisa los espacios. Y si tu repositorio no se llama <code>hola-angular</code>, cambia el nombre en <code>--base-href</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Paso a paso"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>1. Crea el repositorio en GitHub.</strong> Entra en <a href=\"https://github.com/new\" target=\"_blank\" rel=\"noopener\">github.com/new</a>, ponle de nombre <code>hola-angular</code>, márcalo como <strong>Public</strong> (con una cuenta gratuita, GitHub Pages solo funciona en repositorios públicos) y <strong>no</strong> marques ninguna opción para añadir README, <code>.gitignore</code> ni licencia, porque tu proyecto ya los tiene.</p><p><strong>2. Activa Pages con GitHub Actions.</strong> En el repositorio, ve a <strong>Settings → Pages</strong> y, en <em>Build and deployment → Source</em>, elige <strong>GitHub Actions</strong>.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-10/29-pages-ajustes.png",
+      "alt": "Ajustes de GitHub Pages del repositorio hola-angular, con la opción Source en GitHub Actions",
+      "pie": "Settings → Pages: la publicación la hará GitHub Actions."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>3. Sube tu código.</strong> <code>ng new</code> creó un repositorio Git en tu proyecto. Desde la carpeta de <code>hola-angular</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "git add .\ngit commit -m \"hola-angular, listo para publicar\"\ngit branch -M main\ngit remote add origin https://github.com/TU-USUARIO/hola-angular.git\ngit push -u origin main"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>git branch -M main</code> renombra la rama principal a <code>main</code>. Según tu configuración de Git, puede que <code>ng new</code> la haya creado con el nombre <code>master</code>, y el workflow solo se ejecuta con <code>main</code>. <code>git remote add</code> conecta tu carpeta con el repositorio de GitHub, y <code>git push</code> sube el código. La opción <code>-u</code> deja tu rama local <strong>enlazada</strong> con la de GitHub (su <em>upstream</em>): a partir de ahí basta con escribir <code>git push</code> o <code>git pull</code>, y VS Code sabe con qué rama sincronizar.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Si después del push VS Code sigue mostrando el botón <strong>Publish Branch</strong> aunque el código ya está en GitHub, tu rama no quedó enlazada. Puede pasar si olvidaste el <code>-u</code>, o si Git subió el código pero no pudo guardar el enlace y avisó con <em>«could not lock config file .git/config»</em> y <em>«unable to write upstream branch configuration»</em>. En ese caso, el archivo de configuración estaba ocupado en ese momento, a menudo por el propio VS Code. Tienes dos formas de arreglarlo:</p><ul><li><strong>Desde la terminal:</strong> <code>git branch -u origin/main</code>, que equivale a <code>git branch --set-upstream-to=origin/main</code>.</li><li><strong>Desde VS Code:</strong> pulsa <strong>Publish Branch</strong> y elige <code>origin</code>. Como en GitHub ya está todo, no sube nada nuevo, pero hace el push con <code>-u</code> y deja la rama enlazada.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>Si Git responde <em>«detected dubious ownership in repository»</em>, es porque tu proyecto está en un disco que no guarda el propietario de los archivos (habitual en discos externos o particiones FAT). Ejecuta el comando que el propio mensaje sugiere, <code>git config --global --add safe.directory …</code>, con la ruta de tu proyecto.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>4. Mira cómo se publica.</strong> En la pestaña <strong>Actions</strong> del repositorio verás el workflow en marcha, con un círculo amarillo. Haz clic en él para ver cada paso y su salida, que es la misma que verías en tu terminal. En uno o dos minutos debería ponerse en verde.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-10/30-actions-ok.png",
+      "alt": "Pestaña Actions de GitHub con el workflow Publicar en GitHub Pages terminado en verde en unos 30 segundos, lanzado por un push a main",
+      "pie": "El workflow terminado en verde: GitHub ha compilado la app y la ha publicado."
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>5. Abre tu app.</strong> La dirección aparece en el resumen del workflow y en <em>Settings → Pages</em>: <code>https://TU-USUARIO.github.io/hola-angular/</code>. Navega a la página de una persona, recarga con F5 y comprueba que sigue funcionando. Copia la URL y ábrela en el móvil.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-10/31-hola-publicada.png",
+      "alt": "hola-angular abierta en GitHub Pages, en la dirección alcancelos.github.io/hola-angular/#/, mostrando la página de saludos con Ana, Luis y Eva",
+      "pie": "hola-angular publicada en internet. Fíjate en la dirección: la carpeta del repositorio y, después del #, la ruta de Angular."
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>La primera vez, tu lista de nombres aparecerá con los valores por defecto (Ana, Luis y Eva), aunque en tu ordenador tengas otros. localStorage se guarda <strong>por sitio web</strong>, y <code>localhost:4200</code> y <code>github.io</code> son sitios distintos. Por cierto, todas tus webs de GitHub Pages comparten el mismo sitio (<code>TU-USUARIO.github.io</code>), y por tanto el mismo localStorage. Por eso conviene que las claves lleven un prefijo, como <code>hola-angular:nombres</code>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "A partir de ahora"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Cada vez que hagas <code>git push</code> a <code>main</code>, GitHub volverá a compilar y publicar la app automáticamente. Tu forma de trabajar queda así: desarrollas con <code>ng serve</code>, haces commit y push, y en un par de minutos los cambios están en internet. Si no los ves, recarga con <kbd>Ctrl</kbd>+<kbd>F5</kbd> para saltarte la caché del navegador.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Si algo falla"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": ["Síntoma", "Causa probable", "Solución"],
+      "filas": [
+        ["Página en blanco; en la consola, 404 de los <code>.js</code>", "Falta <code>--base-href</code> o no coincide con el nombre del repositorio", "Revisa el paso «Compilar» del workflow"],
+        ["Al recargar una página, error 404 de GitHub", "Falta <code>withHashLocation()</code>", "Añádelo en <code>app.config.ts</code>"],
+        ["El workflow no se ejecuta al hacer push", "La rama se llama <code>master</code>, no <code>main</code>", "<code>git branch -M main</code> y vuelve a hacer push"],
+        ["Falla el paso «Instalar dependencias» (<code>npm ci</code>)", "<code>package-lock.json</code> no coincide con <code>package.json</code>, o no está subido", "Ejecuta <code>npm install</code>, haz commit de <code>package-lock.json</code> y push"],
+        ["Falla el paso «Compilar»", "Un error de TypeScript o de plantilla", "Lee el error en el log; ejecuta <code>ng build</code> en tu ordenador para reproducirlo"],
+        ["Falla «Preparar Pages» o «Publicar»", "Pages no está configurado con GitHub Actions", "<em>Settings → Pages → Source: GitHub Actions</em> y, en Actions, <em>Re-run all jobs</em>"]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Antes de hacer push, ejecuta <code>ng build</code> en tu ordenador. Si compila sin errores, lo más probable es que también compile en GitHub. Y si añades <code>npx ng test --watch=false</code> como paso antes de «Compilar», GitHub ejecutará tus tests en cada push y no publicará si alguno falla.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Así está publicado este tutorial"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial se publica exactamente igual. Su repositorio, <code>tutorial-angular</code>, tiene el mismo workflow; solo cambian el <code>--base-href /tutorial-angular/</code> y la carpeta <code>dist/tutorial-angular/browser</code>. Su router también usa <code>withHashLocation()</code>: fíjate en la barra de direcciones, donde esta lección aparece como <code>…/tutorial-angular/#/leccion/10-build-y-deploy</code>. Sin el <code>#</code>, al recargar esta página verías el 404 de GitHub. Y los archivos JSON de las lecciones y las capturas, que están en <code>public/</code>, se copian a <code>dist</code> y se piden con URLs relativas, que gracias al <code>--base-href</code> apuntan a la carpeta correcta.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Ejercicios"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa la configuración para publicar en GitHub Pages una app cuyo repositorio se llama <code>mi-tienda</code>.</p>",
+      "codigo": "// app.config.ts\nprovideRouter(routes, [[withHashLocation]]())\n\n# .github/workflows/publicar.yml (fragmento)\n      - name: Instalar dependencias\n        run: npm [[ci]]\n\n      - name: Compilar\n        run: npx ng build --base-href [[/mi-tienda/]]\n\n      - name: Subir la web\n        uses: actions/upload-pages-artifact@v5\n        with:\n          path: dist/mi-tienda/[[browser]]"
+    },
+    {
+      "tipo": "practica",
+      "id": "10-build-y-deploy",
+      "titulo": "Publica hola-angular",
+      "html": "<p>Publica tu <code>hola-angular</code> en GitHub Pages.</p>",
+      "pasos": [
+        "Ejecuta <code>ng build</code> y explora la carpeta <code>dist/hola-angular/browser</code>. Abre el <code>index.html</code> en VS Code y busca la etiqueta <code>&lt;base href&gt;</code>.",
+        "Ejecuta <code>ng build --base-href /hola-angular/</code> desde PowerShell y comprueba cómo ha cambiado.",
+        "Añade <code>withHashLocation()</code> en <code>app.config.ts</code>. Con <code>ng serve</code>, comprueba que las URLs llevan <code>#/</code> y que todo sigue funcionando.",
+        "Crea el archivo <code>.github/workflows/publicar.yml</code>.",
+        "Crea el repositorio público <code>hola-angular</code> en GitHub y configura <em>Settings → Pages → Source: GitHub Actions</em>.",
+        "Haz commit, renombra la rama a <code>main</code>, conecta el remoto y haz push.",
+        "Sigue el workflow en la pestaña Actions hasta que se ponga en verde.",
+        "Abre tu app publicada, entra en la página de una persona y recarga con F5.",
+        "Haz un cambio pequeño (por ejemplo, el texto de «Acerca de»), haz commit y push, y comprueba que se publica solo.",
+        "Extra: añade al workflow un paso que ejecute los tests antes de compilar."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué diferencia hay entre ng serve y ng build?",
+          "opciones": [
+            "Ninguna, son alias",
+            "ng serve es para desarrollar y no genera archivos; ng build genera en dist/ la versión optimizada para publicar",
+            "ng build arranca un servidor más rápido",
+            "ng serve es para producción y ng build para pruebas"
+          ],
+          "correcta": 1,
+          "explicacion": "ng serve compila en memoria y recarga al guardar; ng build genera archivos estáticos, minificados y listos para subir a cualquier servidor."
+        },
+        {
+          "pregunta": "Publicas en https://usuario.github.io/mi-app/ sin --base-href y ves una página en blanco. ¿Por qué?",
+          "opciones": [
+            "GitHub Pages no admite Angular",
+            "Con <base href=\"/\">, el navegador busca los .js en la raíz del dominio, fuera de /mi-app/, y no los encuentra",
+            "Falta withHashLocation()",
+            "El repositorio es privado"
+          ],
+          "correcta": 1,
+          "explicacion": "El base href indica dónde están los archivos. Hay que compilar con --base-href /mi-app/."
+        },
+        {
+          "pregunta": "¿Por qué recargar /mi-app/persona/Luis da 404 en GitHub Pages pero no con ng serve?",
+          "opciones": [
+            "Porque GitHub Pages solo sirve archivos que existen, y persona/Luis no es un archivo; ng serve devuelve index.html para cualquier ruta",
+            "Porque en producción las rutas con parámetros están desactivadas",
+            "Porque falta --base-href",
+            "Porque GitHub Pages no admite tildes ni mayúsculas"
+          ],
+          "correcta": 0,
+          "explicacion": "Las rutas las construye Angular en el navegador. Un servidor que solo sirve archivos no sabe que debe devolver index.html."
+        },
+        {
+          "pregunta": "¿Por qué withHashLocation() resuelve ese problema?",
+          "opciones": [
+            "Porque cifra las rutas",
+            "Porque el navegador no envía al servidor lo que va después del #: el servidor siempre recibe la raíz y devuelve index.html",
+            "Porque crea un archivo por cada ruta",
+            "Porque desactiva el router"
+          ],
+          "correcta": 1,
+          "explicacion": "Con /mi-app/#/persona/Luis, el servidor solo ve /mi-app/. Angular lee después la parte del # y muestra la página correcta."
+        },
+        {
+          "pregunta": "En el workflow, ¿por qué se usa npm ci en lugar de npm install?",
+          "opciones": [
+            "Porque es más corto de escribir",
+            "Porque instala exactamente las versiones de package-lock.json y nunca lo modifica, así el build es reproducible",
+            "Porque npm install no funciona en Linux",
+            "Porque npm ci también publica la web"
+          ],
+          "correcta": 1,
+          "explicacion": "npm ci (clean install) garantiza que GitHub usa las mismas versiones que tú. Si el lockfile no coincide con package.json, falla en vez de cambiarlo."
+        },
+        {
+          "pregunta": "Con el workflow configurado, ¿cómo publicas un cambio?",
+          "opciones": [
+            "Ejecutas ng build y subes la carpeta dist a mano",
+            "Haces commit y push a main: GitHub Actions compila y publica automáticamente",
+            "Tienes que borrar y volver a crear el repositorio",
+            "Hay que lanzar el workflow a mano cada vez"
+          ],
+          "correcta": 1,
+          "explicacion": "El workflow se ejecuta en cada push a main. También se puede lanzar a mano gracias a workflow_dispatch."
+        }
+      ]
+    }
+  ]
+}

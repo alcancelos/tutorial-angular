@@ -33,7 +33,7 @@ export interface BloqueTitulo {
 
 export interface BloqueCodigo {
   tipo: 'codigo';
-  lenguaje: 'ts' | 'html' | 'scss' | 'json' | 'bash';
+  lenguaje: 'ts' | 'html' | 'scss' | 'json' | 'bash' | 'yaml';
   /** Nombre de archivo que se muestra en la cabecera del bloque (opcional). */
   archivo?: string;
   codigo: string;

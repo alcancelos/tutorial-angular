@@ -2,6 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import {
   provideRouter,
   withComponentInputBinding,
+  withHashLocation,
   withInMemoryScrolling,
 } from '@angular/router';
 import { routes } from './app.routes';
@@ -15,6 +16,9 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       // Al cambiar de página, volver arriba (y respetar anclas #seccion)
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
+      // Rutas con # (/#/leccion/...): GitHub Pages solo sirve archivos que existen,
+      // y así el servidor siempre recibe la raíz y devuelve index.html
+      withHashLocation(),
     ),
     // HttpClient no necesita configuración: en Angular 22 está disponible por defecto y usa fetch
   ],

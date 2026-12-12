@@ -1,0 +1,53 @@
+# Compila el tutorial y lo publica en GitHub Pages en cada push a main.
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Permite lanzarlo a mano desde la pestaña Actions
+  workflow_dispatch:
+
+# Permisos que necesita el token de GitHub para publicar en Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si llegan varios push seguidos, no publicar dos veces a la vez
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar
+        run: npx ng build --base-href /tutorial-angular/
+
+      - name: Preparar Pages
+        uses: actions/configure-pages@v6
+
+      - name: Subir la web
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/tutorial-angular/browser
+
+      - name: Publicar
+        id: despliegue
+        uses: actions/deploy-pages@v5

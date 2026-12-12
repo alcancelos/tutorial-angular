@@ -84,8 +84,8 @@
     "numero": 10,
     "titulo": "Build y deploy a GitHub Pages",
     "descripcion": "Compilar para producción y publicar tu app gratis en GitHub Pages.",
-    "duracion": 15,
-    "disponible": false
+    "duracion": 30,
+    "disponible": true
   },
   {
     "id": "11-como-esta-hecha-esta-app",
