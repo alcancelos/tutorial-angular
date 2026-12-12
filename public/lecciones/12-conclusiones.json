@@ -1,0 +1,335 @@
+{
+  "id": "12-conclusiones",
+  "numero": 12,
+  "titulo": "Conclusiones",
+  "duracion": 15,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Has llegado al final. Empezaste con un ordenador sin Node.js y ahora tienes una aplicación Angular con varias páginas, formularios, datos de una API y publicada en internet. En esta última lección vas a repasar lo que has construido, a valorar Angular con la experiencia que ya tienes y a ver por dónde seguir.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Lo que has construido"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Tu <code>hola-angular</code> ha crecido lección a lección. Cada funcionalidad que tiene ahora es la práctica de un concepto:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": [
+        "Lección",
+        "Lo que añadiste a hola-angular",
+        "Concepto"
+      ],
+      "filas": [
+        [
+          "1. Entorno y primera app",
+          "El proyecto con <code>ng new</code>, la plantilla limpia y el componente <code>Saludo</code>",
+          "Node.js, npm, Angular CLI, <code>ng serve</code>"
+        ],
+        [
+          "2. Estructura del proyecto",
+          "Entender cada archivo y cómo se referencian",
+          "<code>angular.json</code>, <code>main.ts</code>, imports"
+        ],
+        [
+          "3. Componentes",
+          "Saludos con nombre y el botón «Responder»",
+          "<code>input()</code>, <code>output()</code>, estilos encapsulados"
+        ],
+        [
+          "4. Templates",
+          "La fecha de hoy y la lista para añadir y quitar personas",
+          "Bindings, <code>@if</code>, <code>@for</code>, pipes"
+        ],
+        [
+          "5. Signals",
+          "El buscador, «Mostrando N de M» y la lista guardada al recargar",
+          "<code>signal</code>, <code>computed</code>, <code>effect</code>"
+        ],
+        [
+          "6. Servicios",
+          "El servicio <code>Nombres</code> y «Persona N de M»",
+          "<code>@Service()</code>, <code>inject()</code>"
+        ],
+        [
+          "7. Routing",
+          "Las páginas de lista, persona, acerca de y la de error",
+          "Rutas, <code>routerLink</code>, parámetros, carga diferida"
+        ],
+        [
+          "8. Formularios",
+          "La página de contacto con validación",
+          "Signal Forms"
+        ],
+        [
+          "9. HttpClient",
+          "La página de ejemplos con datos de una API y el envío del formulario",
+          "<code>httpResource</code>, <code>HttpClient</code>"
+        ],
+        [
+          "10. Build y deploy",
+          "La app publicada en GitHub Pages",
+          "<code>ng build</code>, rutas con <code>#</code>, GitHub Actions"
+        ],
+        [
+          "11. Caso práctico",
+          "Un tipo de bloque nuevo en este tutorial",
+          "Arquitectura de una app real"
+        ]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Y en la lección 11 viste que esta misma web, con todas sus lecciones, ejercicios y tema oscuro, está hecha exactamente con las mismas piezas. No hay nada «avanzado» que no hayas visto.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Las ideas que hay que llevarse"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Si dentro de un año olvidas la sintaxis, estas ideas te seguirán sirviendo, en Angular y en cualquier otro framework:</p><ol><li><strong>Una interfaz es un árbol de componentes.</strong> Cada uno tiene su template, su lógica y sus estilos, y se puede reutilizar.</li><li><strong>Los datos bajan y los eventos suben.</strong> El padre pasa datos a los hijos con inputs y los hijos avisan al padre con outputs. Cuando dos componentes hermanos necesitan el mismo dato, el estado sube al padre común o a un servicio.</li><li><strong>Guarda el estado mínimo y calcula el resto.</strong> Un signal con la lista; con <code>computed</code>, el total, los filtrados y el «N de M». Así nunca hay dos datos que se contradigan.</li><li><strong>La pantalla es una consecuencia del estado.</strong> No le dices a Angular «añade esta fila»: cambias el signal y el template se actualiza solo.</li><li><strong>Los datos y la lógica compartidos van en servicios</strong>, y los componentes los piden con <code>inject()</code>.</li><li><strong>El compilador está de tu parte.</strong> Los errores como <code>NG8001</code>, <code>NG8002</code> o <code>TS2678</code> aparecen al compilar, antes de que los vea un usuario. Leer los mensajes de error con calma es la mitad del trabajo.</li></ol>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Angular, visto desde dentro"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En la lección 0 viste por qué elegir Angular, antes de escribir una línea de código. Ahora que lo has usado, este es un balance más realista:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": [
+        "Ventajas",
+        "Inconvenientes"
+      ],
+      "filas": [
+        [
+          "<strong>Todo incluido y oficial.</strong> Router, formularios, HTTP y tests vienen con Angular y encajan entre sí. No has tenido que elegir ni instalar ninguna librería.",
+          "<strong>Hay más que aprender al principio.</strong> Para un «Hola, mundo» ya aparecen decoradores, TypeScript, el CLI y una docena de archivos."
+        ],
+        [
+          "<strong>TypeScript y un compilador estricto.</strong> Un input mal escrito o un componente sin importar se detectan al compilar.",
+          "<strong>Más código que otras opciones</strong> para cosas pequeñas. Para una página casi estática, Angular es demasiado."
+        ],
+        [
+          "<strong>El CLI.</strong> <code>ng new</code>, <code>ng generate</code>, <code>ng serve</code>, <code>ng build</code> y <code>ng test</code> resuelven sin configuración tareas que en otros entornos requieren montar herramientas a mano.",
+          "<strong>Mucho material desactualizado.</strong> Angular ha cambiado tanto desde 2023 que gran parte de lo que encuentras en internet usa <code>NgModule</code>, <code>*ngIf</code>, <code>@Injectable</code> o Reactive Forms. Siempre hay que mirar la versión."
+        ],
+        [
+          "<strong>Estructura común.</strong> Todos los proyectos Angular se parecen: si sabes uno, entiendes otro. Es muy valorado en equipos grandes y empresas.",
+          "<strong>Novedades que llegan muy rápido.</strong> <code>@Service()</code> o Signal Forms son de Angular 22; dentro de un año habrá otras. Hay que actualizarse con frecuencia."
+        ],
+        [
+          "<strong>Angular moderno es más sencillo.</strong> Standalone, signals y <code>@if</code>/<code>@for</code> han eliminado buena parte de la complejidad que tenía hace unos años.",
+          "<strong>Una SPA sin más no es buena para buscadores.</strong> Para que Google indexe bien cada página hace falta SSR o prerenderizado, con su propia configuración."
+        ],
+        [
+          "<strong>Calendario predecible.</strong> Una versión mayor cada 6 meses, soporte largo y <code>ng update</code> para migrar automáticamente.",
+          "<strong>Publicar no es tan directo como subir un HTML.</strong> Como viste en la lección 10, hay que entender el <code>base href</code> y el problema de las rutas."
+        ]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>¿Cuándo elegir Angular, entonces?</strong> Brilla en aplicaciones medianas y grandes, con muchas pantallas y formularios, que van a durar años y que mantiene un equipo: paneles de gestión, intranets, banca, aplicaciones de empresa. Para una web de presentación con poco contenido interactivo, algo más ligero será más práctico. Y entre medias, como en este tutorial, la elección depende sobre todo de lo que ya conozca el equipo.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Por dónde seguir"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Este tutorial ha cubierto lo necesario para construir y publicar una aplicación completa. Estos son los temas que quedaron fuera, más o menos en el orden en que te los encontrarás:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": [
+        "Tema",
+        "Para qué sirve",
+        "Cómo empezar"
+      ],
+      "filas": [
+        [
+          "<strong>Testing</strong>",
+          "Comprobar automáticamente que tu código funciona y que no se rompe al cambiarlo",
+          "Tu proyecto ya tiene Vitest: ejecuta <code>ng test</code> y mira los <code>.spec.ts</code> que creó el CLI"
+        ],
+        [
+          "<strong>Guards y resolvers</strong>",
+          "Proteger rutas (por ejemplo, solo para usuarios registrados) y cargar datos antes de entrar en una página",
+          "La guía de routing de angular.dev"
+        ],
+        [
+          "<strong>Angular Material y CDK</strong>",
+          "Componentes visuales ya hechos (botones, diálogos, tablas…) con diseño Material",
+          "<code>ng add @angular/material</code>"
+        ],
+        [
+          "<strong>SSR y prerenderizado</strong>",
+          "Generar el HTML en el servidor o al compilar: mejor para buscadores y para la primera carga",
+          "<code>ng add @angular/ssr</code>"
+        ],
+        [
+          "<strong>Internacionalización (i18n)</strong>",
+          "Traducir la app a varios idiomas",
+          "<code>ng extract-i18n</code> y la guía de i18n"
+        ],
+        [
+          "<strong>Gestión de estado</strong>",
+          "Organizar el estado cuando la app es grande",
+          "NgRx SignalStore, construido sobre signals"
+        ],
+        [
+          "<strong>Animaciones</strong>",
+          "Transiciones al entrar, salir o cambiar elementos",
+          "La guía de animaciones de angular.dev"
+        ],
+        [
+          "<strong>Actualizar versiones</strong>",
+          "Pasar tu proyecto a la siguiente versión mayor de Angular",
+          "<code>ng update</code> y la guía de actualización"
+        ]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>Recursos recomendados:</strong></p><ul><li><a href=\"https://angular.dev\" target=\"_blank\" rel=\"noopener\">angular.dev</a>: la documentación oficial. Es la fuente más fiable y siempre está al día. Incluye <a href=\"https://angular.dev/tutorials\" target=\"_blank\" rel=\"noopener\">tutoriales interactivos</a> y un <a href=\"https://angular.dev/playground\" target=\"_blank\" rel=\"noopener\">playground</a> para probar código sin instalar nada.</li><li><a href=\"https://angular.dev/update-guide\" target=\"_blank\" rel=\"noopener\">Guía de actualización</a>: te dice qué cambiar al pasar de una versión a otra.</li><li><a href=\"https://angular.dev/tools/devtools\" target=\"_blank\" rel=\"noopener\">Angular DevTools</a>: la extensión que usaste en la lección 11, para inspeccionar componentes y signals.</li><li><a href=\"https://www.typescriptlang.org/docs/handbook/intro.html\" target=\"_blank\" rel=\"noopener\">El manual de TypeScript</a>: cuanto mejor conozcas TypeScript, más fácil te resultará Angular.</li><li><a href=\"https://developer.mozilla.org/es/\" target=\"_blank\" rel=\"noopener\">MDN Web Docs</a>: la referencia de HTML, CSS y JavaScript. Angular se apoya en todo ello.</li><li><a href=\"https://material.angular.dev\" target=\"_blank\" rel=\"noopener\">Angular Material</a> y <a href=\"https://ngrx.io/guide/signals\" target=\"_blank\" rel=\"noopener\">NgRx SignalStore</a>, cuando llegues a esos temas.</li></ul>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Cuando busques ayuda, añade «Angular 22» (o la versión que uses) a la búsqueda, y desconfía de los ejemplos con <code>NgModule</code>, <code>*ngIf</code> o <code>*ngFor</code>: son la forma antigua. <code>*ngIf</code> y <code>*ngFor</code> todavía funcionan, pero están marcados como obsoletos (<em>deprecated</em>) desde Angular 20. Lo mismo vale para las respuestas de asistentes de IA: comprueba siempre que el código que te proponen usa la API actual y compílalo antes de darlo por bueno.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Tu siguiente proyecto"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La mejor forma de afianzar lo aprendido es construir algo tuyo, sin seguir instrucciones paso a paso. No hace falta que sea grande: lo importante es que tengas que tomar las decisiones tú. Algunas ideas, de menos a más:</p>"
+    },
+    {
+      "tipo": "practica",
+      "id": "leccion-12-siguiente-proyecto",
+      "titulo": "Un proyecto propio",
+      "html": "<p>Elige una idea y llévala hasta publicarla en GitHub Pages, igual que hiciste con <code>hola-angular</code>. Marca cada paso cuando lo completes.</p><ul><li><strong>Lista de tareas</strong> con filtros (todas, pendientes, hechas) y guardada en localStorage.</li><li><strong>Buscador de países</strong> con datos de una API pública: lista, filtro y una página de detalle por país.</li><li><strong>Tu propio tutorial o apuntes</strong> de otra asignatura, con la misma arquitectura de esta app: el contenido en JSON y un componente por tipo de bloque.</li></ul>",
+      "pasos": [
+        "Elige la idea y apunta en una lista qué páginas y qué datos va a tener.",
+        "Crea el proyecto con <code>ng new</code> y límpialo como en la lección 1.",
+        "Dibuja el árbol de componentes antes de escribir código: ¿qué es página, qué es componente reutilizable y qué va en un servicio?",
+        "Define las rutas y crea las páginas.",
+        "Guarda el estado en signals y deriva el resto con <code>computed</code>.",
+        "Si hay datos externos, cárgalos con <code>httpResource</code>.",
+        "Publícalo en GitHub Pages con el workflow de la lección 10.",
+        "Comparte el enlace con alguien y pídele que lo pruebe en su móvil."
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "titulo": "Repaso final",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué comando arranca la app en modo desarrollo y la recarga al guardar cambios?",
+          "opciones": [
+            "ng build",
+            "ng serve",
+            "ng new",
+            "npm ci"
+          ],
+          "correcta": 1,
+          "explicacion": "ng serve compila en memoria y recarga el navegador con cada cambio. ng build genera los archivos para publicar."
+        },
+        {
+          "pregunta": "Un componente hijo tiene que avisar a su padre de que se ha pulsado un botón. ¿Qué usa?",
+          "opciones": [
+            "Un input()",
+            "Un routerLink",
+            "Un pipe",
+            "Un output()"
+          ],
+          "correcta": 3,
+          "explicacion": "Los datos bajan por inputs y los eventos suben por outputs. El padre escucha con (nombreDelOutput)=\"…\"."
+        },
+        {
+          "pregunta": "Tienes un signal con una lista. ¿Cuál es la mejor forma de mostrar cuántos elementos tiene?",
+          "opciones": [
+            "Un computed(() => lista().length)",
+            "Otro signal que actualizas a mano cada vez que cambia la lista",
+            "Un effect que escribe el total en el DOM",
+            "Una variable normal que se calcula en el constructor"
+          ],
+          "correcta": 0,
+          "explicacion": "computed deriva el valor de la lista y se recalcula solo cuando cambia. Guarda el estado mínimo y calcula el resto."
+        },
+        {
+          "pregunta": "Dos páginas distintas necesitan la misma lista de nombres. ¿Dónde la pones?",
+          "opciones": [
+            "Copiada en cada página",
+            "En el index.html",
+            "En un servicio que las dos piden con inject()",
+            "En un archivo .scss"
+          ],
+          "correcta": 2,
+          "explicacion": "Un servicio declarado con @Service() tiene una sola instancia para toda la app, así que las dos páginas comparten los mismos datos."
+        },
+        {
+          "pregunta": "¿Qué hace loadComponent en una ruta?",
+          "opciones": [
+            "Carga el componente al arrancar la app, antes que los demás",
+            "Separa el componente en su propio archivo .js, que solo se descarga al visitar esa ruta",
+            "Recarga la página entera",
+            "Hace que el componente no se destruya al cambiar de página"
+          ],
+          "correcta": 1,
+          "explicacion": "Es la carga diferida: el bundle inicial es más pequeño y el código de esa página se descarga cuando hace falta."
+        },
+        {
+          "pregunta": "En httpResource, ¿cómo consigues que la petición se repita sola cuando cambia la persona seleccionada?",
+          "opciones": [
+            "Haciendo que la función de la URL lea el signal de la persona seleccionada",
+            "Llamando a reload() en un setInterval",
+            "Con un formulario",
+            "No se puede: hay que usar HttpClient"
+          ],
+          "correcta": 0,
+          "explicacion": "La URL es reactiva: si depende de un signal, httpResource repite la petición cuando ese signal cambia (y cancela la anterior)."
+        },
+        {
+          "pregunta": "¿Por qué tu hola-angular usa rutas con # en GitHub Pages?",
+          "opciones": [
+            "Porque Angular no admite otras rutas",
+            "Por seguridad",
+            "Para que la app cargue más rápido",
+            "Porque GitHub Pages solo sirve archivos que existen, y con # el servidor siempre recibe la raíz y devuelve index.html"
+          ],
+          "correcta": 3,
+          "explicacion": "Lo que va después del # no se envía al servidor. Así, recargar cualquier página funciona sin configurar nada en GitHub."
+        },
+        {
+          "pregunta": "Encuentras en internet un ejemplo con @NgModule y *ngFor. ¿Qué haces?",
+          "opciones": [
+            "Lo copias tal cual: es la forma recomendada",
+            "Lo descartas: ya no funciona en Angular 22",
+            "Entiendes la idea y la escribes con la API actual: componentes standalone y @for",
+            "Instalas una versión antigua de Angular"
+          ],
+          "correcta": 2,
+          "explicacion": "La idea suele seguir siendo válida, pero *ngFor está obsoleto desde Angular 20 y las aplicaciones nuevas usan componentes standalone, signals y @for."
+        }
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Para terminar"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Aprender un framework no consiste en memorizar su sintaxis, que cambia con cada versión, sino en entender cómo organiza una aplicación: componentes, estado, servicios, rutas. Eso ya lo tienes, y te servirá para cualquier proyecto que hagas a partir de ahora, con Angular o con otra herramienta.</p><p>Si has llegado hasta aquí siguiendo las prácticas, tienes una app tuya publicada en internet. Pulsa «Marcar como completada» y comparte el enlace. ¡Enhorabuena!</p>"
+    }
+  ]
+}

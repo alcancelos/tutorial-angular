@@ -121,23 +121,23 @@
         {
           "pregunta": "¿Qué relación hay entre AngularJS y Angular?",
           "opciones": [
-            "Son el mismo framework con otro nombre",
             "Angular es una reescritura completa en TypeScript, incompatible con AngularJS",
+            "Son el mismo framework con otro nombre",
             "AngularJS es la versión más moderna de Angular",
             "AngularJS es la versión de Angular para móviles"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "AngularJS (2010) es la versión 1.x. En 2016 se reescribió desde cero como Angular 2, y desde entonces se llama simplemente Angular."
         },
         {
           "pregunta": "¿Qué significa que Angular sea un framework «con pilas incluidas»?",
           "opciones": [
             "Que funciona sin conexión a internet",
-            "Que trae oficialmente router, formularios, HTTP y CLI, que encajan entre sí",
             "Que no hace falta saber TypeScript",
-            "Que incluye una base de datos"
+            "Que incluye una base de datos",
+            "Que trae oficialmente router, formularios, HTTP y CLI, que encajan entre sí"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Las piezas principales las mantiene el propio equipo de Angular. En React, en cambio, cada una se elige entre librerías externas."
         },
         {

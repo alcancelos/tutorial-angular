@@ -254,19 +254,19 @@
       "preguntas": [
         {
           "pregunta": "¿Cuál es el primer archivo de tu código que se ejecuta al arrancar la app?",
-          "opciones": ["src/index.html", "src/app/app.ts", "src/main.ts", "angular.json"],
-          "correcta": 2,
+          "opciones": ["src/index.html", "src/app/app.ts", "angular.json", "src/main.ts"],
+          "correcta": 3,
           "explicacion": "angular.json indica que el punto de entrada es src/main.ts, y main.ts arranca Angular con bootstrapApplication(App, appConfig)."
         },
         {
           "pregunta": "¿Qué diferencia hay entre dependencies y devDependencies en package.json?",
           "opciones": [
             "Ninguna, es solo una forma de ordenarlas",
-            "dependencies son las que necesita la app para funcionar; devDependencies solo hacen falta para desarrollar",
             "devDependencies son versiones en desarrollo (beta) de las librerías",
+            "dependencies son las que necesita la app para funcionar; devDependencies solo hacen falta para desarrollar",
             "dependencies se instalan de forma global y devDependencies en el proyecto"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "Angular, el router o RxJS acaban dentro de la app. El CLI, TypeScript o Vitest solo se usan en tu ordenador para compilar y probar."
         },
         {
@@ -282,8 +282,8 @@
         },
         {
           "pregunta": "Tienes un logo en public/img/logo.png. ¿Qué ruta pones en el src de la imagen?",
-          "opciones": ["public/img/logo.png", "img/logo.png", "../public/img/logo.png", "src/public/img/logo.png"],
-          "correcta": 1,
+          "opciones": ["img/logo.png", "public/img/logo.png", "../public/img/logo.png", "src/public/img/logo.png"],
+          "correcta": 0,
           "explicacion": "El contenido de public/ se sirve desde la raíz de la app, sin el prefijo public/."
         },
         {
@@ -291,10 +291,10 @@
           "opciones": [
             "Pedir al autor que la suba",
             "Copiar la node_modules de otro proyecto",
-            "Ejecutar npm install",
-            "Ejecutar ng new en la misma carpeta"
+            "Ejecutar ng new en la misma carpeta",
+            "Ejecutar npm install"
           ],
-          "correcta": 2,
+          "correcta": 3,
           "explicacion": "node_modules no se sube a Git: npm install la regenera a partir de package.json y package-lock.json."
         }
       ]

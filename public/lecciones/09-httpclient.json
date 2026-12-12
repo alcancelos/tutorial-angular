@@ -286,11 +286,11 @@
           "pregunta": "¿Por qué una app Angular no se conecta directamente a la base de datos?",
           "opciones": [
             "Porque Angular no sabe trabajar con datos",
-            "Porque se ejecuta en el navegador del usuario: los datos se piden a una API del servidor, que es quien consulta la base de datos",
             "Porque las bases de datos solo funcionan con Java",
+            "Porque se ejecuta en el navegador del usuario: los datos se piden a una API del servidor, que es quien consulta la base de datos",
             "Sí se conecta, con HttpClient"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "El navegador no es un lugar seguro para tener credenciales de la base de datos. El backend expone una API y la app le hace peticiones HTTP."
         },
         {
@@ -307,12 +307,12 @@
         {
           "pregunta": "publicaciones = httpResource(() => `/posts?userId=${this.seleccionado().id}`). ¿Qué pasa cuando cambia seleccionado?",
           "opciones": [
-            "Nada, hay que llamar a reload() a mano",
             "Angular repite la petición automáticamente con la nueva URL",
+            "Nada, hay que llamar a reload() a mano",
             "Da un error porque la URL no puede cambiar",
             "Se borran los datos y no se vuelven a cargar"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Como un computed, httpResource vigila los signals que lee para construir la URL y vuelve a pedir los datos cuando cambian."
         },
         {
@@ -320,21 +320,21 @@
           "opciones": [
             "Devuelve el defaultValue",
             "Devuelve undefined",
-            "Lanza una excepción: hay que comprobar error() (o usar hasValue()) antes",
-            "Repite la petición"
+            "Repite la petición",
+            "Lanza una excepción: hay que comprobar error() (o usar hasValue()) antes"
           ],
-          "correcta": 2,
+          "correcta": 3,
           "explicacion": "En estado de error, value() lanza «Resource is currently in an error state», aunque haya defaultValue."
         },
         {
           "pregunta": "Escribes this.http.post(url, datos); y nada más. ¿Qué ocurre?",
           "opciones": [
             "Se envía la petición y se ignora la respuesta",
-            "Nada: el Observable es perezoso y la petición no se envía hasta que alguien se suscribe",
             "Error de compilación",
+            "Nada: el Observable es perezoso y la petición no se envía hasta que alguien se suscribe",
             "Se envía dos veces"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "Hace falta subscribe() o firstValueFrom() para que la petición se haga de verdad."
         },
         {

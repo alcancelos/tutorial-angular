@@ -240,22 +240,22 @@
           "pregunta": "¿Qué es un servicio en Angular?",
           "opciones": [
             "Un componente sin estilos",
-            "Una clase sin plantilla que agrupa datos y lógica para compartir entre componentes",
             "Un servidor que ejecuta la aplicación",
-            "Un archivo de configuración"
+            "Un archivo de configuración",
+            "Una clase sin plantilla que agrupa datos y lógica para compartir entre componentes"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Los servicios no muestran nada; contienen estado, acceso a datos o lógica que usan los componentes."
         },
         {
           "pregunta": "App y Saludo hacen inject(Nombres), con Nombres declarado con @Service(). ¿Qué reciben?",
           "opciones": [
             "Cada uno una instancia distinta",
-            "La misma instancia: un único servicio para toda la app",
             "App recibe el servicio y Saludo, undefined",
+            "La misma instancia: un único servicio para toda la app",
             "Da error porque un servicio solo se puede inyectar una vez"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "@Service() registra el servicio automáticamente con una sola instancia para toda la aplicación. Por eso sirve para compartir datos."
         },
         {
@@ -272,23 +272,23 @@
         {
           "pregunta": "¿Por qué el servicio Nombres expone la lista con asReadonly()?",
           "opciones": [
-            "Para que se cargue más rápido",
             "Para que los componentes puedan leerla pero solo se pueda modificar a través de los métodos del servicio",
+            "Para que se cargue más rápido",
             "Porque los signals no se pueden compartir de otra forma",
             "Para que no se guarde en localStorage"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Así la lógica de modificación (validar, evitar duplicados…) está en un único sitio y nadie puede cambiar la lista por accidente."
         },
         {
           "pregunta": "¿Dónde se puede llamar a inject()?",
           "opciones": [
             "En cualquier método, en cualquier momento",
-            "Solo al crear la clase: al declarar propiedades o en el constructor",
             "Solo en main.ts",
-            "Solo en los servicios, nunca en componentes"
+            "Solo en los servicios, nunca en componentes",
+            "Solo al crear la clase: al declarar propiedades o en el constructor"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "inject() necesita un «contexto de inyección», que solo existe mientras Angular crea la clase. Fuera de él da el error NG0203."
         }
       ]

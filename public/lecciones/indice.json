@@ -100,7 +100,7 @@
     "numero": 12,
     "titulo": "Conclusiones",
     "descripcion": "Lo aprendido, ventajas e inconvenientes, y cómo seguir aprendiendo.",
-    "duracion": 10,
-    "disponible": false
+    "duracion": 15,
+    "disponible": true
   }
 ]

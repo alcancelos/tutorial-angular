@@ -292,12 +292,12 @@
         {
           "pregunta": "¿Qué hace @empty en un bloque @for?",
           "opciones": [
-            "Vacía la lista",
             "Muestra su contenido cuando la lista no tiene elementos",
+            "Vacía la lista",
             "Salta los elementos vacíos de la lista",
             "Se ejecuta al terminar el bucle"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "@empty es opcional y evita tener que escribir un @if aparte para el caso de la lista vacía."
         },
         {
@@ -305,21 +305,21 @@
           "opciones": [
             "Para ordenar la lista",
             "Para contar los elementos",
-            "Para que Angular identifique cada elemento y solo actualice los que cambian",
-            "Es opcional y solo sirve para depurar"
+            "Es opcional y solo sirve para depurar",
+            "Para que Angular identifique cada elemento y solo actualice los que cambian"
           ],
-          "correcta": 2,
+          "correcta": 3,
           "explicacion": "track es obligatorio: con él, Angular sabe qué elemento es cada uno y, cuando la lista cambia, solo toca lo necesario."
         },
         {
           "pregunta": "Escribes {{ hoy | date: 'fullDate' }} y aparece «Friday, December 11, 2026». ¿Qué falta para que salga en español?",
           "opciones": [
             "Cambiar el idioma del sistema operativo",
-            "Registrar los datos del idioma español y configurar LOCALE_ID como 'es'",
             "Escribir la fecha a mano",
+            "Registrar los datos del idioma español y configurar LOCALE_ID como 'es'",
             "Usar el pipe uppercase"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "Angular usa en-US por defecto. Con registerLocaleData(localeEs) y { provide: LOCALE_ID, useValue: 'es' } los pipes formatean en español."
         },
         {

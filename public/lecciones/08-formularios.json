@@ -301,45 +301,45 @@
         {
           "pregunta": "Escribes required(m.nombre) sin { message }. ¿Qué pasa cuando el campo está vacío?",
           "opciones": [
-            "No hay error, porque falta el mensaje",
             "Hay un error con kind 'required', pero su message está vacío",
+            "No hay error, porque falta el mensaje",
             "Angular muestra «This field is required»",
             "Da un error de compilación"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Los validadores de Signal Forms no traen texto: el mensaje que ve el usuario lo pones tú con { message: '…' }."
         },
         {
           "pregunta": "El campo texto solo tiene minLength(m.texto, 10). ¿Es válido si está vacío?",
           "opciones": [
-            "Sí: minLength no se queja de los campos vacíos; para eso está required",
             "No: 0 caracteres es menos que 10",
             "Depende del navegador",
-            "Solo si el campo no se ha tocado"
+            "Solo si el campo no se ha tocado",
+            "Sí: minLength no se queja de los campos vacíos; para eso está required"
           ],
-          "correcta": 0,
+          "correcta": 3,
           "explicacion": "minLength considera opcional un campo vacío. Si el campo es obligatorio, hay que añadir también required."
         },
         {
           "pregunta": "¿Por qué la plantilla solo muestra los errores de un campo si touched() es true?",
           "opciones": [
             "Porque errors() da error si el campo no se ha tocado",
-            "Para no llenar de mensajes rojos un formulario que el usuario aún no ha empezado a rellenar",
             "Porque los errores solo se calculan al tocar el campo",
+            "Para no llenar de mensajes rojos un formulario que el usuario aún no ha empezado a rellenar",
             "Es obligatorio en Signal Forms"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "Los errores existen desde el principio (los campos vacíos son inválidos), pero mostrarlos antes de que el usuario interactúe es una mala experiencia."
         },
         {
           "pregunta": "¿Qué hace [formRoot] cuando se envía un formulario con errores?",
           "opciones": [
             "Envía los datos igualmente",
-            "Recarga la página",
             "Marca todos los campos como tocados (aparecen todos los errores) y no ejecuta la acción de envío",
+            "Recarga la página",
             "Borra los campos con errores"
           ],
-          "correcta": 2,
+          "correcta": 1,
           "explicacion": "Solo si el formulario es válido se ejecuta submission.action. Si no, se marcan todos los campos como tocados para que el usuario vea qué falta."
         },
         {

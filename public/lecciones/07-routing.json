@@ -361,67 +361,67 @@
         {
           "pregunta": "¿Qué hace el elemento <router-outlet />?",
           "opciones": [
-            "Define las rutas de la aplicación",
             "Marca el lugar donde el router muestra el componente de la ruta actual",
+            "Define las rutas de la aplicación",
             "Crea un enlace a otra página",
             "Recarga la página cuando cambia la URL"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Las rutas se definen en app.routes.ts; el router-outlet es el hueco donde se pinta el componente que corresponde a la URL."
         },
         {
           "pregunta": "¿Por qué se usa routerLink en lugar de href para navegar dentro de la app?",
           "opciones": [
             "Porque href no funciona en Angular",
-            "Porque routerLink cambia de página sin recargar la aplicación, y href la recarga entera",
             "Porque routerLink carga la página desde el servidor más rápido",
-            "Son equivalentes; es solo una cuestión de estilo"
+            "Son equivalentes; es solo una cuestión de estilo",
+            "Porque routerLink cambia de página sin recargar la aplicación, y href la recarga entera"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Con href el navegador vuelve a descargar index.html y arranca Angular desde cero, perdiendo el estado. routerLink navega dentro de la SPA."
         },
         {
           "pregunta": "Tienes la ruta { path: '**', component: NoEncontrada } en la primera posición de la lista. ¿Qué pasa?",
           "opciones": [
             "Nada: el router elige siempre la ruta más específica",
-            "Todas las URLs muestran NoEncontrada, porque el router usa la primera ruta que coincide",
             "Angular da un error al compilar",
+            "Todas las URLs muestran NoEncontrada, porque el router usa la primera ruta que coincide",
             "Solo afecta a la ruta ''"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "El router recorre las rutas en orden y se queda con la primera que coincide. El comodín coincide con todo, así que debe ir el último."
         },
         {
           "pregunta": "Con la ruta 'persona/:nombre' y withComponentInputBinding(), ¿cómo recibe el componente el nombre de la URL?",
           "opciones": [
-            "Con un input llamado igual que el parámetro: nombre = input.required<string>()",
             "Leyendo window.location a mano",
+            "Con un input llamado igual que el parámetro: nombre = input.required<string>()",
             "Con un output llamado nombre",
             "No se puede: los parámetros solo sirven para las redirecciones"
           ],
-          "correcta": 0,
+          "correcta": 1,
           "explicacion": "withComponentInputBinding() hace que los parámetros de la ruta lleguen como inputs del componente, emparejados por nombre."
         },
         {
           "pregunta": "Vas de la lista a «Acerca de» y vuelves. ¿Por qué se pierde el «último en responder» pero no la lista de nombres?",
           "opciones": [
-            "Porque los signals se borran al cambiar de URL",
             "Porque el router destruye el componente Lista al salir; ultimo vivía en él, mientras que la lista vive en un servicio único",
+            "Porque los signals se borran al cambiar de URL",
             "Porque localStorage solo guarda la lista",
             "Es un error del router"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Cada ruta crea su componente al entrar y lo destruye al salir. El estado que debe sobrevivir a un cambio de página va en un servicio."
         },
         {
           "pregunta": "¿Qué ventaja tiene declarar una ruta con loadComponent en lugar de component?",
           "opciones": [
             "El componente se carga más rápido al visitarlo",
-            "El código de esa página va en un archivo aparte que solo se descarga cuando se visita, y la carga inicial es más ligera",
             "Permite usar parámetros en la ruta",
-            "Evita tener que importar RouterLink"
+            "Evita tener que importar RouterLink",
+            "El código de esa página va en un archivo aparte que solo se descarga cuando se visita, y la carga inicial es más ligera"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Es la carga diferida (lazy loading): ng build lo separa en un «lazy chunk» que no forma parte de la descarga inicial."
         }
       ]

@@ -417,11 +417,11 @@
           "pregunta": "¿Para qué necesita Angular que instales Node.js?",
           "opciones": [
             "Para que la aplicación funcione en el navegador del usuario",
-            "Para ejecutar las herramientas de desarrollo (CLI, compilación, servidor de desarrollo)",
             "Para conectar Angular con una base de datos",
+            "Para ejecutar las herramientas de desarrollo (CLI, compilación, servidor de desarrollo)",
             "No lo necesita: es opcional"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "Node.js ejecuta el CLI y las herramientas de compilación en tu ordenador. La app compilada es HTML, CSS y JavaScript que se ejecuta en el navegador, sin Node."
         },
         {
@@ -438,23 +438,23 @@
         {
           "pregunta": "¿Qué hace ng serve?",
           "opciones": [
+            "Compila la app y arranca un servidor de desarrollo que recarga al guardar cambios",
             "Publica la aplicación en internet",
             "Crea un proyecto nuevo",
-            "Compila la app y arranca un servidor de desarrollo que recarga al guardar cambios",
             "Ejecuta las pruebas automáticas"
           ],
-          "correcta": 2,
+          "correcta": 0,
           "explicacion": "ng serve es para desarrollar en local (por defecto en http://localhost:4200). Para publicar se usa ng build, que verás en la lección 10."
         },
         {
           "pregunta": "Has generado el componente saludo con ng g c saludo y has escrito <app-saludo /> en app.html, pero la compilación falla. ¿Qué falta?",
           "opciones": [
             "Reiniciar el ordenador",
-            "Añadir Saludo al array imports del componente App",
             "Registrar el componente en index.html",
-            "Volver a ejecutar ng new"
+            "Volver a ejecutar ng new",
+            "Añadir Saludo al array imports del componente App"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Los componentes standalone deben importarse en el componente que los usa: imports: [RouterOutlet, Saludo]."
         }
       ]

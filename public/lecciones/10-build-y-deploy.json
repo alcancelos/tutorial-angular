@@ -293,66 +293,66 @@
           "pregunta": "¿Qué diferencia hay entre ng serve y ng build?",
           "opciones": [
             "Ninguna, son alias",
-            "ng serve es para desarrollar y no genera archivos; ng build genera en dist/ la versión optimizada para publicar",
             "ng build arranca un servidor más rápido",
-            "ng serve es para producción y ng build para pruebas"
+            "ng serve es para producción y ng build para pruebas",
+            "ng serve es para desarrollar y no genera archivos; ng build genera en dist/ la versión optimizada para publicar"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "ng serve compila en memoria y recarga al guardar; ng build genera archivos estáticos, minificados y listos para subir a cualquier servidor."
         },
         {
           "pregunta": "Publicas en https://usuario.github.io/mi-app/ sin --base-href y ves una página en blanco. ¿Por qué?",
           "opciones": [
             "GitHub Pages no admite Angular",
-            "Con <base href=\"/\">, el navegador busca los .js en la raíz del dominio, fuera de /mi-app/, y no los encuentra",
             "Falta withHashLocation()",
+            "Con <base href=\"/\">, el navegador busca los .js en la raíz del dominio, fuera de /mi-app/, y no los encuentra",
             "El repositorio es privado"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "El base href indica dónde están los archivos. Hay que compilar con --base-href /mi-app/."
         },
         {
           "pregunta": "¿Por qué recargar /mi-app/persona/Luis da 404 en GitHub Pages pero no con ng serve?",
           "opciones": [
-            "Porque GitHub Pages solo sirve archivos que existen, y persona/Luis no es un archivo; ng serve devuelve index.html para cualquier ruta",
             "Porque en producción las rutas con parámetros están desactivadas",
+            "Porque GitHub Pages solo sirve archivos que existen, y persona/Luis no es un archivo; ng serve devuelve index.html para cualquier ruta",
             "Porque falta --base-href",
             "Porque GitHub Pages no admite tildes ni mayúsculas"
           ],
-          "correcta": 0,
+          "correcta": 1,
           "explicacion": "Las rutas las construye Angular en el navegador. Un servidor que solo sirve archivos no sabe que debe devolver index.html."
         },
         {
           "pregunta": "¿Por qué withHashLocation() resuelve ese problema?",
           "opciones": [
-            "Porque cifra las rutas",
             "Porque el navegador no envía al servidor lo que va después del #: el servidor siempre recibe la raíz y devuelve index.html",
+            "Porque cifra las rutas",
             "Porque crea un archivo por cada ruta",
             "Porque desactiva el router"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Con /mi-app/#/persona/Luis, el servidor solo ve /mi-app/. Angular lee después la parte del # y muestra la página correcta."
         },
         {
           "pregunta": "En el workflow, ¿por qué se usa npm ci en lugar de npm install?",
           "opciones": [
             "Porque es más corto de escribir",
-            "Porque instala exactamente las versiones de package-lock.json y nunca lo modifica, así el build es reproducible",
             "Porque npm install no funciona en Linux",
-            "Porque npm ci también publica la web"
+            "Porque npm ci también publica la web",
+            "Porque instala exactamente las versiones de package-lock.json y nunca lo modifica, así el build es reproducible"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "npm ci (clean install) garantiza que GitHub usa las mismas versiones que tú. Si el lockfile no coincide con package.json, falla en vez de cambiarlo."
         },
         {
           "pregunta": "Con el workflow configurado, ¿cómo publicas un cambio?",
           "opciones": [
             "Ejecutas ng build y subes la carpeta dist a mano",
-            "Haces commit y push a main: GitHub Actions compila y publica automáticamente",
             "Tienes que borrar y volver a crear el repositorio",
+            "Haces commit y push a main: GitHub Actions compila y publica automáticamente",
             "Hay que lanzar el workflow a mano cada vez"
           ],
-          "correcta": 1,
+          "correcta": 2,
           "explicacion": "El workflow se ejecuta en cada push a main. También se puede lanzar a mano gracias a workflow_dispatch."
         }
       ]

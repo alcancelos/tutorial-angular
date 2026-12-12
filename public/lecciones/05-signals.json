@@ -220,8 +220,8 @@
       "preguntas": [
         {
           "pregunta": "¿Cómo se lee el valor de un signal llamado contador?",
-          "opciones": ["contador.value", "contador()", "contador.get()", "this.contador"],
-          "correcta": 1,
+          "opciones": ["contador.value", "contador.get()", "contador()", "this.contador"],
+          "correcta": 2,
           "explicacion": "Un signal se lee llamándolo como una función. Así, además, Angular registra quién depende de él."
         },
         {
@@ -238,23 +238,23 @@
         {
           "pregunta": "Quieres mostrar cuántas tareas están completadas a partir del signal tareas. ¿Qué usas?",
           "opciones": [
-            "Otro signal que actualizas cada vez que cambia una tarea",
             "Un computed(() => this.tareas().filter(t => t.hecha).length)",
+            "Otro signal que actualizas cada vez que cambia una tarea",
             "Un effect que hace set de un signal completadas",
             "Una variable normal calculada en el constructor"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Es un dato derivado: computed lo recalcula solo cuando cambian las tareas y no hay que sincronizar nada a mano."
         },
         {
           "pregunta": "¿Para qué es adecuado effect()?",
           "opciones": [
             "Para calcular valores a partir de otros signals",
-            "Para hacer algo fuera de Angular cuando cambian unos signals, como guardar en localStorage",
             "Para crear signals de solo lectura",
-            "Para sustituir a los computed cuando son complicados"
+            "Para sustituir a los computed cuando son complicados",
+            "Para hacer algo fuera de Angular cuando cambian unos signals, como guardar en localStorage"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Los efectos son para efectos secundarios: guardar, registrar, sincronizar con una librería externa. Para datos derivados se usa computed."
         },
         {

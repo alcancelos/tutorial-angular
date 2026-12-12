@@ -239,7 +239,7 @@
     {
       "tipo": "aviso",
       "variante": "info",
-      "html": "<p><strong>¿Y en las dos direcciones a la vez?</strong> Para casos como un interruptor o un campo de texto, donde el hijo cambia un valor que también controla el padre, Angular tiene <code>model()</code>, que combina input y output y se usa con la sintaxis <code>[(valor)]=\"variable\"</code>. Lo verás aplicado a formularios más adelante.</p>"
+      "html": "<p><strong>¿Y en las dos direcciones a la vez?</strong> Para casos como un interruptor o un campo de texto, donde el hijo cambia un valor que también controla el padre, Angular tiene <code>model()</code>, que combina input y output y se usa con la sintaxis <code>[(valor)]=\"variable\"</code>. En la lección 8 verás una idea parecida en los formularios: los campos y los datos se mantienen sincronizados en las dos direcciones.</p>"
     },
     {
       "tipo": "titulo",
@@ -284,29 +284,29 @@
         {
           "pregunta": "¿Qué indica la propiedad selector de un componente?",
           "opciones": [
-            "Qué elementos del DOM puede modificar el componente",
             "El nombre de la etiqueta HTML con la que se usa el componente",
+            "Qué elementos del DOM puede modificar el componente",
             "La carpeta donde está el componente",
             "Los estilos que se aplican al componente"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Con selector: 'app-saludo', el componente se usa escribiendo <app-saludo /> en la plantilla de otro componente (que además debe importarlo)."
         },
         {
           "pregunta": "En la plantilla del padre escribes <app-saludo nombre=\"usuario\" />. ¿Qué recibe el input nombre?",
           "opciones": [
             "El valor de la propiedad usuario del padre",
-            "El texto literal «usuario»",
             "undefined",
-            "Da un error de compilación"
+            "Da un error de compilación",
+            "El texto literal «usuario»"
           ],
-          "correcta": 1,
+          "correcta": 3,
           "explicacion": "Sin corchetes se pasa el texto tal cual. Para pasar el valor de una propiedad hay que escribir [nombre]=\"usuario\"."
         },
         {
           "pregunta": "¿Cómo se lee en la plantilla el valor de un input declarado como nombre = input('mundo')?",
-          "opciones": ["{{ nombre }}", "{{ nombre() }}", "{{ this.nombre.value }}", "{{ input.nombre }}"],
-          "correcta": 1,
+          "opciones": ["{{ nombre }}", "{{ this.nombre.value }}", "{{ nombre() }}", "{{ input.nombre }}"],
+          "correcta": 2,
           "explicacion": "input() crea un signal, y los signals se leen llamándolos como una función: nombre()."
         },
         {
@@ -323,12 +323,12 @@
         {
           "pregunta": "Escribes p { color: red; } en saludo.scss. ¿Qué párrafos se ponen rojos?",
           "opciones": [
-            "Todos los de la aplicación",
             "Solo los de la plantilla de Saludo",
+            "Todos los de la aplicación",
             "Solo los del componente padre",
             "Ninguno: hay que ponerlo en styles.scss"
           ],
-          "correcta": 1,
+          "correcta": 0,
           "explicacion": "Los estilos de un componente están encapsulados: solo afectan a su propia plantilla. Para estilos globales se usa src/styles.scss."
         }
       ]
