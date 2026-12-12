@@ -92,8 +92,8 @@
     "numero": 11,
     "titulo": "Caso práctico: cómo está hecha esta app",
     "descripcion": "Recorrido por el código de este mismo tutorial.",
-    "duracion": 20,
-    "disponible": false
+    "duracion": 25,
+    "disponible": true
   },
   {
     "id": "12-conclusiones",

@@ -1,0 +1,455 @@
+{
+  "id": "11-como-esta-hecha-esta-app",
+  "numero": 11,
+  "titulo": "Caso práctico: cómo está hecha esta app",
+  "duracion": 25,
+  "bloques": [
+    {
+      "tipo": "texto",
+      "html": "<p>Durante todo el tutorial has ido viendo trozos de esta app: su árbol de componentes, sus servicios, sus rutas, cómo carga las lecciones y cómo se publica. En esta lección se juntan todas las piezas. Vas a recorrer el código completo de la web que estás leyendo y a ver cómo se aplica en un proyecto real cada cosa que has aprendido. Al final le añadirás una funcionalidad nueva.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El código es público. Descárgalo y ábrelo en VS Code para seguir la lección con los archivos delante:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "codigo": "git clone https://github.com/alcancelos/tutorial-angular.git\ncd tutorial-angular\nnpm ci\nng serve --open"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "consejo",
+      "html": "<p>Con la app en marcha en <code>ng serve</code>, abre <strong>Angular DevTools</strong> (F12 → pestaña <em>Angular</em>) y haz clic en los componentes de la página. Verás el árbol de componentes y el valor actual de cada input y cada signal. DevTools solo funciona en modo desarrollo: en la versión publicada en GitHub Pages no aparece.</p>"
+    },
+    {
+      "tipo": "imagen",
+      "src": "img/leccion-11/32-devtools-componentes.png",
+      "alt": "Esta lección abierta con ng serve y Angular DevTools a la derecha: árbol de componentes con app-root, app-cabecera, app-barra-lateral con un @for de 13 elementos, router-outlet y app-leccion-pagina con un @for de 62 bloques; en el panel derecho, las propiedades de App: completadas, lecciones, menuAbierto y progreso",
+      "pie": "Angular DevTools sobre esta misma lección. A la izquierda, el árbol: la barra lateral repite 13 enlaces y la página crea 62 app-bloque, uno por bloque del JSON. A la derecha, los signals de App, como menuAbierto: Signal(false)."
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Mapa del proyecto"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Como en <code>hola-angular</code>, los componentes están agrupados en carpetas según su función:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "bash",
+      "archivo": "Estructura de src/app y public",
+      "codigo": "src/app/\n├── app.ts, app.html, app.scss   ← shell: cabecera + barra lateral + <router-outlet>\n├── app.config.ts                ← router (con #) y demás proveedores\n├── app.routes.ts                ← 3 rutas: inicio, leccion/:id (lazy) y **\n├── modelos/leccion.ts           ← tipos: ResumenLeccion, Leccion y Bloque\n├── servicios/                   ← LeccionesService, ProgresoService, TemaService\n├── layout/                      ← Cabecera, BarraLateral\n├── paginas/                     ← Inicio, LeccionPagina, NoEncontrada\n└── bloques/                     ← BloqueRenderer + un componente por tipo de bloque\n\npublic/\n├── lecciones/indice.json        ← el temario\n├── lecciones/<id>.json          ← el contenido de cada lección\n└── img/leccion-NN/              ← las capturas"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En total son 17 componentes, 3 servicios y un archivo de tipos. Lo más interesante no está en ninguno de ellos por separado, sino en la decisión que los organiza: <strong>el contenido no está en el código</strong>.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "La idea central: las lecciones son datos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ninguna lección está escrita en un componente. Cada una es un archivo JSON con una lista de <strong>bloques</strong>, y cada bloque tiene un <code>tipo</code>: texto, título, código, aviso, imagen, tabla, quiz, completar o práctica. Este es el principio del JSON de la lección que estás leyendo:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "json",
+      "archivo": "public/lecciones/11-como-esta-hecha-esta-app.json (principio)",
+      "codigo": "{\n  \"id\": \"11-como-esta-hecha-esta-app\",\n  \"numero\": 11,\n  \"titulo\": \"Caso práctico: cómo está hecha esta app\",\n  \"duracion\": 25,\n  \"bloques\": [\n    { \"tipo\": \"texto\", \"html\": \"<p>Durante todo el tutorial has ido viendo…</p>\" },\n    { \"tipo\": \"codigo\", \"lenguaje\": \"bash\", \"codigo\": \"git clone …\" },\n    { \"tipo\": \"aviso\", \"variante\": \"consejo\", \"html\": \"<p>Con la app en marcha…</p>\" },\n    { \"tipo\": \"titulo\", \"texto\": \"Mapa del proyecto\" },\n    …\n  ]\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Separar el contenido del código tiene varias ventajas:</p><ul><li><strong>Escribir una lección nueva no exige tocar código.</strong> Basta con crear un JSON y añadirlo a <code>indice.json</code>.</li><li><strong>Todas las lecciones se ven igual</strong>, porque las pinta el mismo componente.</li><li><strong>El código no crece con el contenido.</strong> Con 13 lecciones o con 100, la app tiene los mismos componentes.</li><li><strong>Las lecciones se descargan solo cuando se abren</strong>, como viste en la lección 9 con <code>httpResource</code>.</li></ul>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para que TypeScript sepa qué forma tiene cada bloque, <code>modelos/leccion.ts</code> define una interfaz por tipo y las une en un solo tipo, <code>Bloque</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "modelos/leccion.ts (fragmento)",
+      "codigo": "export interface BloqueTexto {\n  tipo: 'texto';\n  html: string;\n}\n\nexport interface BloqueCodigo {\n  tipo: 'codigo';\n  lenguaje: 'ts' | 'html' | 'scss' | 'json' | 'bash' | 'yaml';\n  archivo?: string;\n  codigo: string;\n}\n\nexport interface BloqueAviso {\n  tipo: 'aviso';\n  variante: 'info' | 'consejo' | 'cuidado';\n  html: string;\n}\n\n// … una interfaz por cada tipo de bloque …\n\n/** Unión discriminada por `tipo`: cada variante se pinta con su propio componente. */\nexport type Bloque =\n  | BloqueTexto\n  | BloqueTitulo\n  | BloqueCodigo\n  | BloqueAviso\n  | BloqueImagen\n  | BloqueTabla\n  | BloqueQuiz\n  | BloqueCompletar\n  | BloquePractica;"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>Esto se llama <strong>unión discriminada</strong>. Un <code>Bloque</code> puede ser cualquiera de esas interfaces, y el campo <code>tipo</code>, que es distinto en cada una, sirve para distinguirlas. Cuando el código comprueba que <code>tipo</code> vale <code>'codigo'</code>, TypeScript ya sabe que ese bloque tiene <code>lenguaje</code> y <code>codigo</code>, y deja de permitir <code>variante</code>. Es una técnica de TypeScript, no de Angular, pero Angular la aprovecha en los templates, como verás enseguida.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Qué pasa al abrir una lección"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Sigue el camino completo desde que escribes la dirección <code>…/tutorial-angular/#/leccion/07-routing</code> hasta que ves la lección:</p><ol><li>GitHub Pages devuelve <code>index.html</code>. El servidor no ve lo que va después del <code>#</code> (lección 10).</li><li><code>main.ts</code> arranca la app con <code>bootstrapApplication(App, appConfig)</code> (lección 2).</li><li><code>App</code> pinta la cabecera, la barra lateral y el <code>&lt;router-outlet /&gt;</code>. Al inyectar <code>LeccionesService</code>, su <code>httpResource</code> pide <code>lecciones/indice.json</code>. Mientras llega, el índice vale <code>[]</code> (su <code>defaultValue</code>); cuando llega, el signal cambia y la barra lateral se rellena sola (lecciones 5, 6 y 9).</li><li>El router lee <code>/leccion/07-routing</code>, encuentra la ruta <code>leccion/:id</code> y descarga su chunk con <code>loadComponent</code>, porque la página de lección se carga de forma diferida (lección 7).</li><li>Gracias a <code>withComponentInputBinding()</code>, el parámetro <code>:id</code> llega a <code>LeccionPagina</code> como el input <code>id</code>.</li><li>El <code>httpResource</code> de <code>LeccionPagina</code> depende de <code>id()</code> y pide <code>lecciones/07-routing.json</code>. Mientras tanto, el template muestra «Cargando lección…».</li><li>Cuando llega el JSON, un <code>@for</code> recorre <code>bloques</code> y crea un <code>&lt;app-bloque&gt;</code> por cada uno.</li><li>Cada <code>&lt;app-bloque&gt;</code> mira el <code>tipo</code> y delega en el componente que sabe pintarlo.</li></ol><p>Al pulsar «Siguiente →», solo cambia el parámetro de la ruta. Angular reutiliza el mismo <code>LeccionPagina</code>: <code>id()</code> cambia, el <code>httpResource</code> pide el JSON nuevo y todo lo que depende de él se actualiza. No hay ningún código que diga «cuando cambie la ruta, recarga»: lo hacen los signals.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "paginas/leccion/leccion-pagina.html (resumido)",
+      "codigo": "@if (leccion.error()) {\n  <h1>Lección no encontrada</h1>\n} @else if (leccion.value(); as l) {\n  <article>\n    <h1>{{ l.titulo }}</h1>\n    @for (bloque of l.bloques; track $index) {\n      <app-bloque [bloque]=\"bloque\" />\n    }\n    <!-- botón «Marcar como completada» y enlaces anterior / siguiente -->\n  </article>\n} @else {\n  <p>Cargando lección…</p>\n}"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Un componente que elige componentes"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>BloqueRenderer</code> (selector <code>app-bloque</code>) es la pieza que conecta los datos con los componentes. No pinta nada propio: recibe un bloque y, con <code>@switch</code>, decide qué componente lo pinta.</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "bloques/bloque.ts (resumido)",
+      "codigo": "@Component({\n  selector: 'app-bloque',\n  imports: [BloqueTexto, BloqueTitulo, BloqueCodigo, BloqueAviso, /* … */],\n  template: `\n    @let b = bloque();\n    @switch (b.tipo) {\n      @case ('texto') { <app-bloque-texto [bloque]=\"b\" /> }\n      @case ('titulo') { <app-bloque-titulo [bloque]=\"b\" /> }\n      @case ('codigo') { <app-bloque-codigo [bloque]=\"b\" /> }\n      @case ('aviso') { <app-bloque-aviso [bloque]=\"b\" /> }\n      <!-- … un @case por tipo … -->\n    }\n  `,\n})\nexport class BloqueRenderer {\n  readonly bloque = input.required<Bloque>();\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>@let b = bloque()</code> guarda el bloque en una variable del template para no repetir <code>bloque()</code>. Además, dentro de cada <code>@case</code> TypeScript ya ha <strong>estrechado</strong> el tipo de <code>b</code>: en <code>@case ('codigo')</code>, <code>b</code> es un <code>BloqueCodigo</code>, justo lo que espera el input de <code>BloqueCodigo</code>. Gracias a eso, el compilador detecta muchos errores antes de abrir el navegador. Los comprobamos al preparar esta lección:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": [
+        "Error",
+        "Qué dice ng build"
+      ],
+      "filas": [
+        [
+          "Escribir mal el tipo: <code>@case ('citaa')</code>",
+          "<code>TS2678: Type '\"citaa\"' is not comparable to type '\"texto\" | \"titulo\" | …'</code>"
+        ],
+        [
+          "Pasar el bloque al componente equivocado: <code>@case ('cita') { &lt;app-bloque-texto …&gt; }</code>",
+          "<code>TS2741: Property 'html' is missing in type 'BloqueCita' but required in type 'BloqueTexto'</code>"
+        ],
+        [
+          "Usar un componente sin añadirlo a <code>imports</code>",
+          "<code>NG8001: 'app-bloque-cita' is not a known element</code>"
+        ],
+        [
+          "Olvidar el <code>@case</code> de un tipo nuevo",
+          "<strong>Nada.</strong> Compila, y los bloques de ese tipo simplemente no se ven."
+        ]
+      ]
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p>El compilador solo comprueba el código. Los JSON de <code>public/</code> se descargan cuando la app ya está funcionando, así que TypeScript no los revisa: si en un JSON escribes <code>\"tipo\": \"codgo\"</code>, el bloque no aparece y no se ve ningún error. Por eso conviene revisar cada lección nueva en el navegador.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Dos bloques por dentro"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>Completar código.</strong> En el JSON, los huecos se escriben entre dobles corchetes, con las respuestas válidas separadas por <code>|</code>: <code>ng [[serve]] --open</code>. El componente convierte ese texto en una lista de <em>segmentos</em> con un <code>computed</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "bloques/bloque-completar/bloque-completar.ts (fragmento)",
+      "codigo": "type Segmento =\n  | { tipo: 'texto'; texto: string }\n  | { tipo: 'hueco'; indice: number; respuestas: string[] };\n\nprotected readonly segmentos = computed<Segmento[]>(() => {\n  const segmentos: Segmento[] = [];\n  let indice = 0;\n  this.bloque()\n    .codigo.split(/\\[\\[([^[\\]]+?)\\]\\]/)\n    .forEach((parte, i) => {\n      // split con grupo de captura: las posiciones impares son el contenido de los huecos\n      if (i % 2 === 0) segmentos.push({ tipo: 'texto', texto: parte });\n      else segmentos.push({ tipo: 'hueco', indice: indice++, respuestas: parte.split('|') });\n    });\n  return segmentos;\n});\n\nprotected readonly valores = signal<string[]>([]);   // lo que escribe el alumno\nprotected readonly comprobado = signal(false);\nprotected readonly correctos = computed(() =>\n  this.huecos().map((h) => h.respuestas.includes((this.valores()[h.indice] ?? '').trim())),\n);"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para <code>\"ng [[serve]] --open\"</code>, <code>split</code> devuelve <code>[\"ng \", \"serve\", \" --open\"]</code>: en las posiciones pares queda el texto fijo y en las impares, el contenido de cada hueco. El template recorre los segmentos con <code>@for</code> y pinta un <code>&lt;span&gt;</code> o un <code>&lt;input&gt;</code> según el caso: otra vez una unión discriminada. Cada vez que escribes en un hueco, cambia <code>valores</code>, y con él <code>correctos</code> y el marcador de aciertos. El estado son dos signals; todo lo demás se calcula.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>Quiz.</strong> Son dos componentes, padre e hijo. <code>BloqueQuiz</code> recorre las preguntas y crea una <code>PreguntaQuiz</code> por cada una. Cuando eliges una opción, la pregunta avisa al padre con un <code>output</code> de si has acertado, y el padre suma aciertos: es el patrón de la lección 3, con los datos bajando por inputs y los eventos subiendo por outputs. El botón «Reintentar» usa un truco con <code>track</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "bloques/bloque-quiz/bloque-quiz.ts (template, fragmento)",
+      "codigo": "<!-- Al cambiar \"intento\", el track cambia y Angular recrea las preguntas (= reiniciar) -->\n@for (p of bloque().preguntas; track intento() + '-' + $index) {\n  <app-pregunta-quiz [pregunta]=\"p\" [numero]=\"$index + 1\" (respondida)=\"registrar($event)\" />\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><code>track</code> le dice a Angular qué elemento es cada uno. Si al reintentar <code>intento</code> pasa de 0 a 1, todas las claves cambian (<code>\"0-0\"</code> pasa a ser <code>\"1-0\"</code>), Angular considera que son preguntas nuevas, destruye las anteriores y crea otras desde cero, sin respuesta elegida. Así no hace falta que el padre le diga a cada hija que se reinicie.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Estado: signals que se guardan solos"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Todo lo que la app recuerda entre visitas sigue el mismo patrón de las lecciones 5 y 6: un <strong>signal</strong> con el estado y un <strong>effect</strong> que lo copia en localStorage cada vez que cambia.</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": [
+        "Qué se guarda",
+        "Dónde",
+        "Clave en localStorage"
+      ],
+      "filas": [
+        [
+          "Lecciones completadas",
+          "<code>ProgresoService</code> (signal <code>completadas</code>)",
+          "<code>tutorial-angular:progreso</code>"
+        ],
+        [
+          "Tema claro u oscuro",
+          "<code>TemaService</code> (signal <code>tema</code>)",
+          "<code>tutorial-angular:tema</code>"
+        ],
+        [
+          "Pasos marcados de cada práctica",
+          "<code>BloquePractica</code> (linkedSignal <code>marcados</code>)",
+          "<code>tutorial-angular:practica:&lt;id&gt;</code>"
+        ]
+      ]
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Todas las claves empiezan por <code>tutorial-angular:</code> porque, como viste en la lección 10, todas las webs de <code>usuario.github.io</code> comparten el mismo localStorage. Con el prefijo, esta app no pisa los datos de tu <code>hola-angular</code>.</p><p>La práctica usa <code>linkedSignal</code> en lugar de <code>signal</code>. Es un signal que puedes modificar, como cualquier otro, pero que además <strong>se recalcula</strong> cuando cambia aquello de lo que depende. Si Angular reutiliza el componente para otra práctica, cambia la clave y los pasos marcados se vuelven a leer de localStorage:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "bloques/bloque-practica/bloque-practica.ts (fragmento)",
+      "codigo": "private readonly clave = computed(() => `tutorial-angular:practica:${this.bloque().id}`);\n\n/** Pasos marcados. linkedSignal lo vuelve a leer de localStorage si cambia la práctica. */\nprotected readonly marcados = linkedSignal<boolean[]>(() => leer(this.clave()));\n\nconstructor() {\n  effect(() => localStorage.setItem(this.clave(), JSON.stringify(this.marcados())));\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La barra de progreso de la cabecera no guarda nada: <code>App</code> calcula cuántas lecciones hay completadas con un <code>computed</code> sobre <code>ProgresoService</code> y se lo pasa a <code>Cabecera</code> por un input, que calcula el porcentaje con otro <code>computed</code>. Cuando pulsas «Marcar como completada», cambia un solo signal, y la cabecera, la barra lateral y la portada se actualizan sin que ningún componente avise a los demás.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "El shell: inputs hacia abajo, outputs hacia arriba"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "html",
+      "archivo": "app.html",
+      "codigo": "<app-cabecera\n  class=\"cabecera\"\n  [completadas]=\"completadas()\"\n  [total]=\"lecciones().length\"\n  (alternarMenu)=\"alternarMenu()\"\n/>\n\n<div class=\"cuerpo\">\n  <app-barra-lateral [lecciones]=\"lecciones()\" [abierta]=\"menuAbierto()\" (cerrar)=\"menuAbierto.set(false)\" />\n\n  <main>\n    <router-outlet />\n  </main>\n</div>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>En el móvil, el menú lateral se abre con el botón ☰ de la cabecera. Pero la cabecera y la barra lateral son componentes hermanos: ninguno puede tocar al otro. La solución es que el estado viva en el padre común, <code>App</code>, en el signal <code>menuAbierto</code>:</p><ol><li>El botón ☰ emite el output <code>alternarMenu</code>, y <code>App</code> invierte <code>menuAbierto</code>.</li><li><code>App</code> pasa <code>menuAbierto()</code> a la barra lateral por el input <code>abierta</code>.</li><li>Al elegir una lección o tocar fuera del menú, la barra lateral emite <code>cerrar</code>, y <code>App</code> pone <code>menuAbierto</code> a <code>false</code>.</li></ol><p>Ni <code>Cabecera</code> ni <code>BarraLateral</code> saben que existe la otra. Por eso son fáciles de reutilizar y de probar.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "info",
+      "html": "<p>¿Por qué <code>menuAbierto</code> no está en un servicio, como el progreso? Porque solo lo usan <code>App</code> y sus dos hijos directos, y no hace falta recordarlo entre visitas. Un servicio tiene sentido cuando el estado se comparte entre componentes alejados en el árbol o se tiene que guardar. Para un padre con dos hijos, inputs y outputs son más sencillos y más explícitos.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Estilos y tema oscuro"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>No se usa ninguna librería de componentes visuales. Los estilos son SCSS propio en dos niveles:</p><ul><li><strong><code>styles.scss</code> (global)</strong>: los colores, fuentes y tamaños, como <strong>variables CSS</strong> (<code>--fondo</code>, <code>--texto</code>, <code>--primario</code>…). Hay dos juegos de valores: el tema claro, en <code>:root</code>, y el oscuro, en <code>[data-tema='oscuro']</code>.</li><li><strong>El <code>.scss</code> de cada componente</strong> (encapsulado, lección 7): usa esas variables, por ejemplo <code>color: var(--texto)</code>, en lugar de escribir colores fijos.</li></ul><p>Cambiar de tema es cambiar un atributo: <code>TemaService</code> tiene un effect que escribe <code>data-tema=\"oscuro\"</code> en <code>&lt;html&gt;</code>, las variables toman los otros valores y toda la página cambia de color. Ningún componente tiene que enterarse. El tema inicial respeta la preferencia del sistema operativo (<code>prefers-color-scheme</code>) si todavía no has elegido ninguno.</p>"
+    },
+    {
+      "tipo": "aviso",
+      "variante": "cuidado",
+      "html": "<p><strong>Una trampa de la encapsulación.</strong> Los textos de las lecciones llegan como HTML en el JSON y se insertan con <code>[innerHTML]</code>. Angular añade un atributo especial a los elementos de cada template para que sus estilos no se escapen. Pero el HTML que llega por <code>[innerHTML]</code> no pasa por el template, no lleva ese atributo y <strong>los estilos del componente no le afectan</strong>. Por eso la tipografía de ese contenido (párrafos, listas, <code>&lt;code&gt;</code>…) está en una clase global, <code>.texto</code>, en <code>styles.scss</code>.</p><p>Por seguridad, Angular también <strong>limpia</strong> ese HTML: quita <code>&lt;script&gt;</code> y atributos como <code>onclick</code>, para que un JSON no pueda ejecutar código.</p>"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>Resaltado de código.</strong> Los colores de los bloques de código los pone la librería <strong>highlight.js</strong>. Por defecto incluye unos 190 lenguajes, así que <code>BloqueCodigo</code> importa solo su núcleo y registra los seis que usa el tutorial: TypeScript, HTML, SCSS, JSON, Bash y YAML. Además, como <code>BloqueCodigo</code> solo se usa dentro de la página de lección, que se carga de forma diferida, highlight.js va en ese chunk (unos 75 kB, 22 kB comprimido) y la portada no lo descarga.</p>"
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Decisiones de diseño"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Casi todo en una app se puede hacer de varias maneras. Estas son las decisiones principales de esta, con la alternativa que se descartó:</p>"
+    },
+    {
+      "tipo": "tabla",
+      "encabezados": [
+        "Decisión",
+        "Alternativa",
+        "Por qué"
+      ],
+      "filas": [
+        [
+          "Lecciones en JSON con bloques tipados",
+          "Un componente por lección, con el texto en su HTML",
+          "Separa contenido y código: añadir una lección no toca TypeScript y todas se ven igual."
+        ],
+        [
+          "Solo frontend, archivos estáticos",
+          "Un backend con base de datos",
+          "El contenido no cambia según el usuario. Sin servidor se puede publicar gratis en GitHub Pages."
+        ],
+        [
+          "Progreso en localStorage",
+          "Cuentas de usuario",
+          "No hace falta registrarse. A cambio, el progreso se queda en cada navegador."
+        ],
+        [
+          "Rutas con <code>#</code>",
+          "Rutas limpias + truco del <code>404.html</code>",
+          "Funciona en GitHub Pages sin trucos. A cambio, las direcciones son algo menos bonitas."
+        ],
+        [
+          "Signals y servicios para el estado",
+          "Una librería de estado (NgRx)",
+          "Para tres piezas de estado, una librería añadiría más código que el problema."
+        ],
+        [
+          "SCSS propio con variables CSS",
+          "Angular Material u otra librería visual",
+          "Menos peso y control total del diseño. El tema oscuro sale casi gratis con las variables."
+        ],
+        [
+          "Carga diferida de la página de lección",
+          "Todo en el bundle inicial",
+          "La portada carga más rápido. highlight.js y los bloques solo se descargan al abrir una lección."
+        ]
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Añade un tipo de bloque nuevo"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>La mejor forma de comprobar que entiendes una arquitectura es ampliarla. Vas a añadir un tipo de bloque <code>cita</code> para mostrar una frase destacada con su autor. Son <strong>tres pasos</strong>, los mismos que indica el comentario de <code>bloque.ts</code>: interfaz, componente y <code>@case</code>.</p><p><strong>1. La interfaz.</strong> En <code>modelos/leccion.ts</code>, añade la interfaz y súmala a la unión:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "modelos/leccion.ts",
+      "codigo": "export interface BloqueCita {\n  tipo: 'cita';\n  texto: string;\n  autor?: string;\n}\n\nexport type Bloque =\n  | BloqueTexto\n  // … los demás …\n  | BloquePractica\n  | BloqueCita;"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p><strong>2. El componente.</strong> Crea <code>bloques/bloque-cita/bloque-cita.ts</code>. Es tan pequeño que el template y los estilos caben en el propio archivo, como en <code>BloqueImagen</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "bloques/bloque-cita/bloque-cita.ts",
+      "codigo": "import { Component, input } from '@angular/core';\nimport { BloqueCita as Modelo } from '../../modelos/leccion';\n\n/** Cita destacada, con autor opcional. */\n@Component({\n  selector: 'app-bloque-cita',\n  template: `\n    <blockquote>\n      <p>{{ bloque().texto }}</p>\n      @if (bloque().autor; as autor) {\n        <footer>— {{ autor }}</footer>\n      }\n    </blockquote>\n  `,\n  styles: `\n    blockquote { margin: 1.5rem 0; padding: 0.5rem 1rem; border-left: 4px solid var(--primario); font-style: italic; }\n    footer { font-size: 0.875rem; color: var(--texto-suave); }\n  `,\n})\nexport class BloqueCita {\n  readonly bloque = input.required<Modelo>();\n}"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>El modelo se importa como <code>BloqueCita as Modelo</code> porque la interfaz y el componente se llaman igual. Fíjate en que los estilos usan las variables del tema (<code>var(--primario)</code>), así que la cita se verá bien en claro y en oscuro sin hacer nada más.</p><p><strong>3. El <code>@case</code>.</strong> En <code>bloques/bloque.ts</code>, importa el componente, añádelo a <code>imports</code> y añade su caso al <code>@switch</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "ts",
+      "archivo": "bloques/bloque.ts",
+      "codigo": "import { BloqueCita } from './bloque-cita/bloque-cita';\n\n// en imports: [..., BloquePractica, BloqueCita]\n\n      @case ('practica') { <app-bloque-practica [bloque]=\"b\" /> }\n      @case ('cita') { <app-bloque-cita [bloque]=\"b\" /> }"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Ya puedes usarlo en cualquier lección. Añade un bloque así al JSON de una lección, por ejemplo al final de <code>public/lecciones/00-que-es-angular.json</code>:</p>"
+    },
+    {
+      "tipo": "codigo",
+      "lenguaje": "json",
+      "codigo": "{ \"tipo\": \"cita\", \"texto\": \"Entendí cómo funciona esta app cuando le añadí mi propio bloque.\", \"autor\": \"Un alumno del tutorial\" }"
+    },
+    {
+      "tipo": "practica",
+      "id": "leccion-11-bloque-cita",
+      "titulo": "Un bloque nuevo en el tutorial",
+      "html": "<p>Hazlo en tu copia del tutorial, la que descargaste con <code>git clone</code> al principio de la lección. Si algo no compila, compara el error con la tabla de «Un componente que elige componentes».</p>",
+      "pasos": [
+        "Descarga el tutorial con <code>git clone</code>, ejecuta <code>npm ci</code> y arráncalo con <code>ng serve</code>.",
+        "Añade la interfaz <code>BloqueCita</code> en <code>modelos/leccion.ts</code> y súmala a la unión <code>Bloque</code>.",
+        "Crea el componente <code>bloques/bloque-cita/bloque-cita.ts</code>.",
+        "Importa <code>BloqueCita</code> en <code>bloques/bloque.ts</code> y añade su <code>@case</code>.",
+        "Añade un bloque <code>\"tipo\": \"cita\"</code> al JSON de una lección y comprueba que se ve, también en el tema oscuro.",
+        "Escribe mal el tipo en el <code>@case</code> (por ejemplo <code>'citaa'</code>) y mira el error de compilación. Después, déjalo bien.",
+        "Reto: añade un campo opcional <code>enlace</code> a la interfaz y haz que el autor sea un enlace cuando exista."
+      ]
+    },
+    {
+      "tipo": "titulo",
+      "texto": "Lo que esta app no tiene"
+    },
+    {
+      "tipo": "texto",
+      "html": "<p>Para un proyecto pequeño como este, varias herramientas habituales en Angular no hacían falta. En una app más grande, estas serían las siguientes en llegar:</p><ul><li><strong>Más tests.</strong> Solo hay el test de <code>App</code> que genera <code>ng new</code>. Cada bloque, sobre todo el de completar código, merecería sus propios tests con Vitest.</li><li><strong>Renderizado en el servidor (SSR) o prerenderizado</strong>, para que los buscadores indexen cada lección. Requiere otro tipo de hosting o generar un HTML por ruta.</li><li><strong>Internacionalización (i18n)</strong>, si el tutorial tuviera que estar en varios idiomas.</li><li><strong>Una librería de estado como NgRx</strong>, útil cuando el estado es grande y lo comparten muchos componentes.</li></ul>"
+    },
+    {
+      "tipo": "completar",
+      "enunciado": "<p>Completa el componente que reparte los bloques. Pista: hay una variable local del template, el bloque de control que compara el tipo y el que define cada caso.</p>",
+      "codigo": "template: `\n  [[@let]] b = bloque();\n  [[@switch]] (b.[[tipo]]) {\n    [[@case]] ('texto') { <app-bloque-texto [bloque]=\"b\" /> }\n    [[@case]] ('cita') { <app-bloque-cita [bloque]=\"b\" /> }\n  }\n`"
+    },
+    {
+      "tipo": "quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Dónde está el contenido de cada lección de este tutorial?",
+          "opciones": [
+            "En un componente por lección, escrito en su HTML",
+            "En un archivo JSON por lección, en public/lecciones/, con una lista de bloques",
+            "En una base de datos en un servidor",
+            "En localStorage"
+          ],
+          "correcta": 1,
+          "explicacion": "Las lecciones son datos: archivos JSON que se descargan con httpResource. Los componentes solo saben pintar bloques."
+        },
+        {
+          "pregunta": "En el @switch de BloqueRenderer, dentro de @case ('codigo'), ¿de qué tipo es b?",
+          "opciones": [
+            "Bloque, sin más: TypeScript no sabe cuál es",
+            "any",
+            "BloqueCodigo: TypeScript estrecha la unión discriminada usando el campo tipo",
+            "string"
+          ],
+          "correcta": 2,
+          "explicacion": "Como tipo vale 'codigo' solo en BloqueCodigo, TypeScript sabe que b es un BloqueCodigo. Por eso puede comprobar que se pasa al componente correcto."
+        },
+        {
+          "pregunta": "Añades la interfaz y el componente de un tipo de bloque nuevo, pero olvidas su @case. ¿Qué pasa?",
+          "opciones": [
+            "Compila, pero los bloques de ese tipo no se muestran",
+            "ng build falla con NG8001",
+            "La app se cuelga al abrir la lección",
+            "Angular muestra el bloque como texto plano"
+          ],
+          "correcta": 0,
+          "explicacion": "Ningún @case coincide, así que el @switch no pinta nada. El compilador no avisa, por eso hay que probar cada tipo nuevo en el navegador."
+        },
+        {
+          "pregunta": "La cabecera y la barra lateral son hermanas. ¿Cómo abre el botón ☰ de la cabecera el menú de la barra lateral?",
+          "opciones": [
+            "La cabecera accede directamente a la barra lateral",
+            "Con un servicio que guarda el menú en localStorage",
+            "La cabecera emite un output, App cambia su signal menuAbierto y se lo pasa a la barra lateral por un input",
+            "Con un routerLink"
+          ],
+          "correcta": 2,
+          "explicacion": "El estado vive en el padre común. Los datos bajan por inputs y los eventos suben por outputs."
+        },
+        {
+          "pregunta": "¿Por qué la tipografía de los textos de las lecciones está en una clase global (.texto) y no en el .scss de cada componente?",
+          "opciones": [
+            "Porque los .scss de los componentes no admiten variables",
+            "Porque el HTML insertado con [innerHTML] no lleva el atributo de la encapsulación y los estilos del componente no le afectan",
+            "Porque así carga más rápido",
+            "Porque Angular prohíbe estilos en los componentes de bloques"
+          ],
+          "correcta": 1,
+          "explicacion": "Los estilos encapsulados solo se aplican a los elementos del template del componente. El HTML que llega por [innerHTML] queda fuera, así que se estiliza desde styles.scss."
+        },
+        {
+          "pregunta": "¿Por qué el quiz usa track intento() + '-' + $index?",
+          "opciones": [
+            "Para que, al cambiar intento, cambien todas las claves y Angular recree las preguntas desde cero, sin respuesta elegida",
+            "Para ordenar las preguntas al azar",
+            "Porque track no admite solo $index",
+            "Para guardar los intentos en localStorage"
+          ],
+          "correcta": 0,
+          "explicacion": "Si la clave de un elemento cambia, Angular lo trata como uno nuevo: destruye el componente anterior y crea otro. Así «Reintentar» reinicia todas las preguntas."
+        }
+      ]
+    }
+  ]
+}
